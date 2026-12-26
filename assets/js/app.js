@@ -3,9 +3,10 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'page', 'summary', 'library', 'search', 'admin'];
 
   function showView(name) {
+    document.body.setAttribute('data-view', name);
     VIEWS.forEach(function (v) {
       var node = $('#view-' + v);
       if (node) node.hidden = (v !== name);
@@ -36,13 +37,9 @@
     closeAppearance();
 
     if (!seg.length) {
-      /* ورودِ اول → صفحهٔ خوش‌آمدگویی؛ ورودهای بعدی → خانه */
-      if (!hasSeenWelcome()) {
-        markWelcomeSeen();
-        location.replace('#/welcome');
-        return;
-      }
-      showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return;
+      /* صفحهٔ نخست همیشه خوش‌آمدگویی است؛ از آن‌جا با دکمهٔ ویژه به خانه می‌روند */
+      location.replace('#/welcome');
+      return;
     }
 
     if (seg[0] === 'p' && seg[1] && seg[2]) {
@@ -66,6 +63,13 @@
     if (seg[0] === 'welcome') {
       showView('welcome'); OS.views.welcome();
       document.title = 'اصولیار | خوش آمدید';
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (seg[0] === 'books') {
+      var bk = (query.match(/(?:^|&)k=([a-z]+)/) || [])[1] || 'mujaz';
+      showView('books'); OS.views.books({ k: bk });
+      document.title = 'اصولیار | الموجز، المبسوط و درسِ خارج';
       window.scrollTo({ top: 0 });
       return;
     }

@@ -676,3 +676,72 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
   .q-topic{break-inside:avoid;border:0;padding:0;margin-bottom:1rem}
   .q-answer[hidden]{display:block!important}
 }
+
+/* ===== دکمه‌های صفحهٔ خوش‌آمدگویی ===== */
+.welcome-cta{display:flex;flex-direction:column;gap:.6rem;margin:1rem 0 1.4rem}
+.enter-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn-enter{font-size:1.05rem;padding:.8rem 1.5rem;border-radius:12px;box-shadow:0 6px 18px rgba(19,78,74,.18)}
+.btn-enter-ghost{border:1px solid var(--line,#dfe5e3);background:var(--surface,#fff);padding:.7rem 1.1rem;border-radius:12px}
+.btn-enter-ghost:hover{background:rgba(19,78,74,.06)}
+@media (max-width:520px){
+  .btn-enter{width:100%;text-align:center}
+  .btn-enter-ghost{flex:1 1 46%;text-align:center}
+}
+
+/* ===== لمسِ راحت‌تر در اندروید/موبایل ===== */
+@media (pointer:coarse) and (max-width:900px){
+  .icon-btn{min-width:44px;min-height:44px;font-size:1.15rem}
+  .btn-sm{padding:.5rem .8rem;font-size:.86rem}
+  .q-option{padding:.6rem .7rem}
+  .q-nav-i{padding:.55rem .7rem}
+  .vol-switch .chip{padding:.42rem .85rem}
+  .tabs a,.tabs button{min-height:44px;display:flex;align-items:center}
+  .topbar{padding-block:.5rem}
+}
+
+/* ===== نوارِ بالای جمع‌وجور در موبایل ===== */
+@media (max-width:760px){
+  body:not([data-view="page"]) .pagebar{display:none}
+  .hide-narrow{display:none!important}
+  .topbar{gap:.35rem}
+  .brand-text strong{font-size:.95rem}
+}
+
+/* ======================= کتاب‌های همراه ======================= */
+.tabs-bar{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.chip{border:1px solid var(--line,#e2e8e6);background:var(--surface,#fff);border-radius:999px;padding:.45rem 1rem;cursor:pointer;font:inherit;font-size:.9rem}
+.chip-on{background:var(--accent,#134e4a);color:#fff;border-color:transparent}
+.book-head{background:var(--surface,#fff);border:1px solid var(--line,#e6e6e6);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.9rem}
+.book-head-top{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start;flex-wrap:wrap}
+.book-head h3{margin:0 0 .2rem;font-size:1.1rem}
+.book-badges{display:flex;gap:.35rem;flex-wrap:wrap}
+.book-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}
+.book-search{margin:.4rem 0 .9rem}
+.book-search .input{width:100%}
+.book-list{display:flex;flex-direction:column;gap:.6rem}
+.book-item{background:var(--surface,#fff);border:1px solid var(--line,#e6e6e6);border-radius:12px;padding:.75rem .9rem}
+.book-item-head{display:flex;gap:.6rem;align-items:center}
+.book-item-title{flex:1;min-width:0}
+.book-item-title .ar{font-family:'IRANLotusc','Vazirmatn',serif;font-size:1rem;line-height:1.9}
+.book-item-body{margin-top:.55rem;border-top:1px dashed var(--line,#e6e6e6);padding-top:.55rem}
+.book-item-body p{margin:.2rem 0 .5rem;line-height:2}
+.book-pages{display:flex;flex-wrap:wrap;gap:.28rem;align-items:center;font-size:.8rem}
+.book-pages a{display:inline-block;min-width:1.7rem;text-align:center;padding:.12rem .3rem;border-radius:6px;background:rgba(19,78,74,.08);color:inherit;text-decoration:none}
+.book-pages a:hover{background:rgba(19,78,74,.18)}
+@media (max-width:520px){
+  .book-item-head{flex-wrap:wrap}
+  .book-item-head .btn{margin-inline-start:auto}
+}
+@media print{
+  .tabs-bar,.book-search,.book-actions{display:none!important}
+  .book-item{break-inside:avoid;border:0;padding:0;margin-bottom:.7rem}
+}
+
+/* ===== نوارِ بالا در موبایل: یک ردیفِ قابلِ کشیدن ===== */
+@media (max-width:760px){
+  .topbar .tools{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;
+    width:100%;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
+  .topbar .tools::-webkit-scrollbar{display:none}
+  .topbar .tools > *{flex:0 0 auto}
+  .topbar{gap:.3rem}
+}

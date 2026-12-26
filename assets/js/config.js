@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.4.0',
+  version: '1.5.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -9,6 +9,8 @@ OS.config = {
     sharh: 'assets/pdf/sharh.pdf'
   },
   downloads: [
+    { file: 'assets/pdf/mujaz.pdf', title: 'مطالب از زبانِ الموجز', note: 'PDF · توضیحِ موضوع‌به‌موضوع با لینکِ منبع', kind: 'pdf' },
+    { file: 'assets/pdf/mabsut.pdf', title: 'از زبانِ المبسوط', note: 'PDF · توضیحِ موضوع‌به‌موضوع با لینکِ منبع', kind: 'pdf' },
     { file: 'assets/pdf/questions-v1.pdf', title: 'نمونه سؤالات جلد اول', note: 'PDF · ۲۲۰ تشریحی + ۵۰ تستی', kind: 'pdf' },
     { file: 'assets/pdf/questions-v2.pdf', title: 'نمونه سؤالات جلد دوم', note: 'PDF · ۲۲۰ تشریحی + ۵۰ تستی', kind: 'pdf' },
     { file: 'assets/pdf/kholase-j1.pdf', title: 'خلاصهٔ الوسیط — جلد یکم', note: 'PDF · خوش‌خط و راست‌چین', kind: 'pdf' },

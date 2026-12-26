@@ -86,6 +86,7 @@
       quickCard('#/summary', 'خلاصهٔ دو جلد', 'متنِ کاملِ خلاصه + دانلودِ فایل'),
       quickCard('#/library', 'کتابخانه', 'فایل‌های PDF و DOCX برای دانلود'),
       quickCard('#/search', 'جست‌وجو در کتاب', 'در ترجمه، شرح، خلاصه و اصطلاحات'),
+      quickCard('#/books', 'کتاب‌های همراه', 'الموجز، المبسوط و درسِ خارج — با لینکِ هر صفحه'),
       quickCard('#/questions', 'نمونه سؤالات', '۲۲۰ تشریحی + ۵۰ تستی برای هر جلد، مخصوصِ هر موضوع'),
       quickCard('#/dua', 'ادعیهٔ مطالعه', 'دعای مطالعه و دعای حافظه، هر یک جدا'),
       quickCard('#/welcome', 'خوش آمدید', 'چند خطی برای طلاب و دانشجویان + سه صلوات'),
@@ -265,13 +266,15 @@
     var goHome = function (e) {
       if (e) e.preventDefault();
       if (OS.markWelcomeSeen) OS.markWelcomeSeen();
-      location.hash = '#/';
+      location.hash = '#/home';
     };
-    var enterBtn = el('a', { class: 'btn btn-primary btn-enter', href: '#/', text: 'ورود به کتاب و شروعِ مطالعه ←' });
+    var enterBtn = el('a', { class: 'btn btn-primary btn-enter', href: '#/home', text: 'ورود به صفحهٔ خانه ←' });
     enterBtn.addEventListener('click', goHome);
+    var libBtn = el('a', { class: 'btn btn-enter-ghost', href: '#/questions', text: 'نمونه سؤالات' });
+    var duaBtn = el('a', { class: 'btn btn-enter-ghost', href: '#/dua', text: 'ادعیهٔ مطالعه' });
     root.appendChild(el('div', { class: 'welcome-cta' }, [
-      enterBtn,
-      el('span', { class: 'small muted', text: 'این صفحه فقط یک‌بار در ورودِ اول نشان داده می‌شود؛ بعد از این، سایت از خانه باز می‌شود.' })
+      el('div', { class: 'enter-row' }, [enterBtn, libBtn, duaBtn]),
+      el('span', { class: 'small muted', text: 'از هر دستگاهی که وارد شوید، نخست این صفحه می‌آید؛ با دکمهٔ بالا مستقیم به کتاب می‌روید.' })
     ]));
 
     /* ---- سلام ---- */

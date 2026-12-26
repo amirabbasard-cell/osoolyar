@@ -1,0 +1,31 @@
+{
+ "books": [
+  {
+   "key": "mujaz",
+   "title": "الموجز فی أصول الفقه",
+   "author": "آیت‌الله شیخ جعفر سبحانی",
+   "pages": 248,
+   "vols": 1,
+   "file": "data/books/mujaz.json",
+   "pdf": "assets/pdf/mujaz.pdf"
+  },
+  {
+   "key": "mabsut",
+   "title": "المبسوط فی أصول الفقه",
+   "author": "آیت‌الله شیخ جعفر سبحانی",
+   "pages": 614,
+   "vols": 4,
+   "file": "data/books/mabsut.json",
+   "pdf": "assets/pdf/mabsut.pdf"
+  },
+  {
+   "key": "kharej",
+   "title": "درسِ خارجِ اصول (المحصول فی علم الأصول)",
+   "author": "تقریرِ سید محمود جلالی مازندرانی از درسِ آیت‌الله شیخ جعفر سبحانی",
+   "pages": 638,
+   "vols": 4,
+   "file": "data/books/kharej.json",
+   "pdf": null
+  }
+ ]
+}
