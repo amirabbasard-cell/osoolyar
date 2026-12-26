@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'page', 'summary', 'library', 'search', 'admin'];
 
   function showView(name) {
     VIEWS.forEach(function (v) {
@@ -41,6 +41,12 @@
       OS.views.page(vol, page, seg[3]);
       document.title = 'اصولیار | جلد ' + fa(vol) + ' · صفحهٔ ' + fa(page);
       window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+      return;
+    }
+    if (seg[0] === 'welcome') {
+      showView('welcome'); OS.views.welcome();
+      document.title = 'اصولیار | خوش آمدید';
+      window.scrollTo({ top: 0 });
       return;
     }
     if (seg[0] === 'summary') { showView('summary'); OS.views.summary(seg[1] === '2' ? 2 : 1); document.title = 'اصولیار | خلاصهٔ کتاب'; return; }

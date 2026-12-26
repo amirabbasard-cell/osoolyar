@@ -496,3 +496,77 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
   .eshia-foot{padding:.7rem .8rem}
   .eshia-foot-links{width:100%}
 }
+
+/* ===================== صفحهٔ خوش‌آمدگویی · آیه و روایت ===================== */
+.welcome-hero {
+  border-radius: var(--radius);
+  padding: 1.6rem 1.5rem 1.4rem;
+  background: linear-gradient(180deg, var(--accent-soft, #eef7f4), transparent 92%);
+  border: 1px solid var(--line, #e3e9e7);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.welcome-hero h1 { margin: .35rem 0 .5rem; font-size: 1.75rem; }
+.welcome-hero .lead { max-width: 46rem; margin: 0 auto; color: var(--ink-2, #4b5a63); line-height: 2; }
+.welcome-card { margin-bottom: .9rem; }
+.welcome-steps { margin: .4rem 0 .2rem; padding-inline-start: 1.3rem; line-height: 2.05; }
+.welcome-steps li { margin-bottom: .35rem; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: 1.2rem 0 .4rem; }
+
+/* صلوات */
+.salawat-block {
+  margin: 1.4rem 0; padding: 1.5rem 1.3rem;
+  border-radius: var(--radius);
+  border: 1px solid #e6dcc0;
+  background: linear-gradient(180deg, #fdfaf1, #fffdf7);
+}
+.salawat-block h2 { margin: .3rem 0 .7rem; }
+.salawat-block > p { line-height: 2.05; }
+.salawat-card {
+  display: flex; align-items: center; gap: .8rem;
+  background: #fff; border: 1px solid #eadfbf; border-radius: 14px;
+  padding: .85rem 1rem; margin: .6rem 0;
+}
+.salawat-no {
+  flex: 0 0 auto; width: 1.85rem; height: 1.85rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+  background: #f6ecd2; color: #8a6d1f;
+}
+.salawat-text { margin: 0; font-size: 1.12rem; line-height: 2.1; font-weight: 600; color: #2f3a34; }
+.salawat-act { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1rem; }
+.salawat-thanks { margin: 0; color: #2f6d55; font-weight: 600; }
+
+/* تقدیم‌نامه */
+.dedic-block {
+  margin: 1.4rem 0; padding: 1.5rem 1.3rem; border-radius: var(--radius);
+  border: 1px solid var(--line, #e3e9e7); background: var(--surface-2, #fafcfb);
+}
+.dedic-block h2 { margin: .3rem 0 .7rem; }
+.dedic-block > p { line-height: 2.05; }
+.dedic-item { border-inline-start: 3px solid var(--accent, #14786a); padding: .1rem 0 .1rem .8rem; margin: 1rem 0; }
+.dedic-item b { display: block; margin-bottom: .25rem; }
+.dedic-item p { margin: 0; line-height: 2; color: var(--ink-2, #4b5a63); }
+.thank-name { font-weight: 700; color: var(--accent, #14786a); margin: .2rem 0 .7rem; }
+
+/* آیه و روایت */
+.verse-block { display: grid; gap: .9rem; }
+.verse-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; flex-wrap: wrap; }
+.verse-badge {
+  font-size: .78rem; font-weight: 700; padding: .18rem .6rem; border-radius: 999px;
+  background: var(--accent-soft, #eef7f4); color: var(--accent, #14786a);
+}
+.verse-badge-2 { background: #fdf3e3; color: #9a6a14; }
+.verse-ar {
+  font-size: 1.45rem; line-height: 2.3; font-weight: 700; color: var(--accent, #14786a);
+  text-align: center; margin: .6rem 0;
+}
+.verse-tr { text-align: center; font-weight: 600; color: var(--ink-2, #4b5a63); margin: 0 0 .8rem; }
+[data-theme="night"] .salawat-block { background: #20242a; border-color: #3a3f47; }
+[data-theme="night"] .salawat-card { background: #262b32; border-color: #3a3f47; }
+[data-theme="night"] .salawat-text { color: #e7ecea; }
+[data-theme="night"] .welcome-hero { background: linear-gradient(180deg, #1e2a28, transparent 92%); }
+@media (max-width: 640px) {
+  .welcome-hero h1 { font-size: 1.4rem; }
+  .verse-ar { font-size: 1.2rem; }
+  .salawat-text { font-size: 1rem; }
+}

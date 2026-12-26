@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.2.0',
+  version: '1.3.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -9,11 +9,14 @@ OS.config = {
     sharh: 'assets/pdf/sharh.pdf'
   },
   downloads: [
-    { file: 'assets/pdf/kholase-j1.docx', title: 'خلاصهٔ الوسیط — جلد یکم', note: 'DOCX · ۱٫۲ مگابایت' },
-    { file: 'assets/pdf/kholase-j2.docx', title: 'خلاصهٔ الوسیط — جلد دوم', note: 'DOCX · ۱ مگابایت' },
-    { file: 'assets/pdf/sharh-full.docx', title: 'شرحِ کاملِ فارسی — دو جلد', note: 'DOCX · ۶ مگابایت' },
-    { file: 'assets/pdf/original.pdf', title: 'متنِ اصلیِ عربی (PDF)', note: 'PDF · ۵۲۱ صفحه' },
-    { file: 'assets/pdf/sharh.pdf', title: 'نسخهٔ PDFِ شرحِ فارسی', note: 'PDF · ۴۹۰ صفحه' }
+    { file: 'assets/pdf/kholase-j1.pdf', title: 'خلاصهٔ الوسیط — جلد یکم', note: 'PDF · خوش‌خط و راست‌چین', kind: 'pdf' },
+    { file: 'assets/pdf/kholase-j2.pdf', title: 'خلاصهٔ الوسیط — جلد دوم', note: 'PDF · خوش‌خط و راست‌چین', kind: 'pdf' },
+    { file: 'assets/pdf/sharh-full.pdf', title: 'شرحِ کاملِ فارسی — دو جلد', note: 'PDF · خوش‌خط و راست‌چین', kind: 'pdf' },
+    { file: 'assets/pdf/original.pdf', title: 'متنِ اصلیِ عربی (اسکنِ کتاب)', note: 'PDF · ۵۲۱ صفحه', kind: 'pdf' },
+    { file: 'assets/pdf/sharh.pdf', title: 'نسخهٔ PDFِ شرحِ فارسی (چاپی)', note: 'PDF · ۴۹۰ صفحه', kind: 'pdf' },
+    { file: 'assets/pdf/kholase-j1.docx', title: 'خلاصهٔ جلد یکم — Word', note: 'DOCX · برای ویرایش', kind: 'docx' },
+    { file: 'assets/pdf/kholase-j2.docx', title: 'خلاصهٔ جلد دوم — Word', note: 'DOCX · برای ویرایش', kind: 'docx' },
+    { file: 'assets/pdf/sharh-full.docx', title: 'شرحِ کامل — Word', note: 'DOCX · برای ویرایش', kind: 'docx' }
   ],
   eshia: { bookId: 13080, base: 'https://lib.eshia.ir/13080' },
   credits: { builder: 'امیرعباس اردکانی', teacher: 'استاد امیرحسین حسنعلی تفتی' },
