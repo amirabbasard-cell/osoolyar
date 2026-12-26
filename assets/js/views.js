@@ -258,6 +258,19 @@
       el('p', { class: 'lead', text: 'این صفحه را برای شما نوشته‌ایم: طلابِ عزیز، دانشجویانِ گرامی و هر کسی که دلش می‌خواهد پای درسِ «اصول» بنشیند.' })
     ]));
 
+    /* ---- دکمهٔ ورود به کتاب ---- */
+    var goHome = function (e) {
+      if (e) e.preventDefault();
+      if (OS.markWelcomeSeen) OS.markWelcomeSeen();
+      location.hash = '#/';
+    };
+    var enterBtn = el('a', { class: 'btn btn-primary btn-enter', href: '#/', text: 'ورود به کتاب و شروعِ مطالعه ←' });
+    enterBtn.addEventListener('click', goHome);
+    root.appendChild(el('div', { class: 'welcome-cta' }, [
+      enterBtn,
+      el('span', { class: 'small muted', text: 'این صفحه فقط یک‌بار در ورودِ اول نشان داده می‌شود؛ بعد از این، سایت از خانه باز می‌شود.' })
+    ]));
+
     /* ---- سلام ---- */
     root.appendChild(card([
       el('h3', { text: 'سلام و درود' }),
@@ -333,8 +346,8 @@
 
     root.appendChild(el('div', { class: 'welcome-actions' }, [
       el('a', { class: 'btn btn-primary', href: '#/p/1/1/translation', text: 'شروعِ مطالعه از صفحهٔ اول' }),
-      el('a', { class: 'btn', href: '#/search', text: 'جست‌وجو در کتاب' }),
-      el('a', { class: 'btn btn-ghost', href: '#/', text: 'بازگشت به خانه' })
+      el('a', { class: 'btn', href: '#/', text: 'ورود به خانه' }),
+      el('a', { class: 'btn btn-ghost', href: '#/search', text: 'جست‌وجو در کتاب' })
     ]));
   };
 

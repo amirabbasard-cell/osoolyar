@@ -14,14 +14,31 @@
       url("../fonts/Vazirmatn-Bold.ttf") format("truetype");
   font-weight:700;font-display:swap;
 }
-/* ایران لوتوس: فایل را در assets/fonts/IRANLotusc.woff2 بگذارید (راهنما در README) */
+/* ---------- ایران لوتوس (فایل‌های آپلودی) ----------
+   assets/fonts/IRLotus.ttf        → متنِ عادی (وزن ۴۰۰)
+   assets/fonts/IRLotusBold.ttf    → متنِ ضخیم (وزن ۷۰۰)
+   assets/fonts/IRLotusIranic.ttf  → گونهٔ «ایرانیک» (اختیاری، جدا از متنِ عادی)
+   اگر فایل‌ها نباشند، مرورگر بی‌صدا به وزیرمتن برمی‌گردد و سایت سالم می‌ماند. */
 @font-face{
   font-family:"IRANLotusc";
-  src:url("../fonts/IRANLotusc.woff2") format("woff2"),
-      url("../fonts/IRANLotusc.woff") format("woff"),
+  src:url("../fonts/IRLotus.ttf") format("truetype"),
+      url("../fonts/IRANLotusc.woff2") format("woff2"),
       url("../fonts/IRANLotusc.ttf") format("truetype");
-  font-weight:400 700;font-display:swap;
+  font-weight:400;font-style:normal;font-display:swap;
 }
+@font-face{
+  font-family:"IRANLotusc";
+  src:url("../fonts/IRLotusBold.ttf") format("truetype"),
+      url("../fonts/IRANLotusc-Bold.woff2") format("woff2"),
+      url("../fonts/IRANLotusc-Bold.ttf") format("truetype");
+  font-weight:700;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"IRANLotusIranic";
+  src:url("../fonts/IRLotusIranic.ttf") format("truetype");
+  font-weight:400 700;font-style:normal;font-display:swap;
+}
+html[data-font="lotus-iranic"] body{font-family:"IRANLotusIranic","IRANLotusc",Vazirmatn,Tahoma,sans-serif}
 
 /* ---------- متغیرها ---------- */
 :root{
@@ -570,3 +587,7 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
   .verse-ar { font-size: 1.2rem; }
   .salawat-text { font-size: 1rem; }
 }
+
+/* دکمهٔ ورود در صفحهٔ خوش‌آمدگویی */
+.welcome-cta { display: flex; flex-direction: column; align-items: center; gap: .45rem; margin: 0 0 1.2rem; text-align: center; }
+.btn-enter { font-size: 1.02rem; padding: .7rem 1.5rem; }

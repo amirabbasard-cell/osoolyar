@@ -12,6 +12,18 @@
     });
   }
 
+
+  /* ---------------- خوش‌آمدگوییِ ورودِ اول ---------------- */
+  var WELCOME_KEY = 'osolyaar:welcomed';
+  function hasSeenWelcome() {
+    try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch (e) { return true; }
+  }
+  function markWelcomeSeen() {
+    try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) {}
+  }
+  OS.markWelcomeSeen = markWelcomeSeen;
+  OS.hasSeenWelcome = hasSeenWelcome;
+
   /* ---------------- مسیریاب ---------------- */
   function route() {
     var hash = location.hash.replace(/^#/, '');
@@ -23,7 +35,15 @@
     closeDrawer();
     closeAppearance();
 
-    if (!seg.length) { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
+    if (!seg.length) {
+      /* ورودِ اول → صفحهٔ خوش‌آمدگویی؛ ورودهای بعدی → خانه */
+      if (!hasSeenWelcome()) {
+        markWelcomeSeen();
+        location.replace('#/welcome');
+        return;
+      }
+      showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return;
+    }
 
     if (seg[0] === 'p' && seg[1] && seg[2]) {
       var vol = seg[1] === '2' ? 2 : 1;
@@ -49,6 +69,7 @@
       window.scrollTo({ top: 0 });
       return;
     }
+    if (seg[0] === 'home') { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
     if (seg[0] === 'summary') { showView('summary'); OS.views.summary(seg[1] === '2' ? 2 : 1); document.title = 'اصولیار | خلاصهٔ کتاب'; return; }
     if (seg[0] === 'library') { showView('library'); OS.views.library(); document.title = 'اصولیار | کتابخانه'; return; }
     if (seg[0] === 'search') {
@@ -209,15 +230,13 @@
       });
   }
 
-  /* بررسیِ وجودِ فونتِ ایران لوتوس */
+  /* بررسیِ وجودِ فونتِ ایران لوتوس — اگر فایل نبود، بی‌صدا وزیرمتن می‌ماند */
   function checkLotusc() {
-    if (!document.fonts || !document.fonts.check) return;
-    document.fonts.ready.then(function () {
-      var ok = false;
-      try { ok = document.fonts.check('16px IRANLotusc'); } catch (e) { ok = false; }
-      var hint = $('#lotusc-hint');
-      if (hint && !ok) hint.hidden = false;
-    });
+    if (!document.fonts || !document.fonts.load) return;
+    var hint = $('#lotusc-hint');
+    document.fonts.load('16px IRANLotusc').then(function (faces) {
+      if (hint && (!faces || faces.length === 0)) hint.hidden = false;
+    }).catch(function () { if (hint) hint.hidden = false; });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
