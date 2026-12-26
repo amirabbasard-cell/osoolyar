@@ -1,0 +1,864 @@
+/* اصولیار — نمایش‌ها: خانه، صفحهٔ کتاب (۹ تب)، خلاصه، کتابخانه، جست‌وجو، فهرست */
+(function () {
+  'use strict';
+  var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
+  OS.views = {};
+  OS._openEditor = null;   /* کلیدِ تبی که ادیتورِ درجایش باز است */
+  var mediaUrls = {};
+
+  /* ======================= ابزارهای نمایشِ متن ======================= */
+  function classify(p) {
+    if (p.indexOf('◆') === 0) return { cls: 'h', text: p.replace(/^◆\s*/, '') };
+    var m = p.match(/^(مثال|نکته|پرسش|پاسخ|تمرین|هشدار)\s*:\s*([\s\S]*)$/);
+    if (m) return { cls: 'box box-' + boxType(m[1]), label: m[1], text: m[2] };
+    return { cls: '', text: p };
+  }
+  function boxType(label) {
+    if (label === 'مثال' || label === 'تمرین') return 'example';
+    if (label === 'نکته' || label === 'هشدار') return 'note';
+    if (label === 'پرسش') return 'q';
+    if (label === 'پاسخ') return 'a';
+    return 'note';
+  }
+
+  OS.renderParagraphs = function (container, paras, opts) {
+    opts = opts || {};
+    OS.clear(container);
+    if (!paras || !paras.length) {
+      container.appendChild(el('div', { class: 'empty' }, [
+        el('b', { text: opts.emptyTitle || 'در این صفحه متنی از این بخش ثبت نشده است' }),
+        el('span', { text: opts.emptyNote || 'صفحهٔ دیگری را امتحان کنید یا «کل بخش» را ببینید.' })
+      ]));
+      return;
+    }
+    paras.forEach(function (p) {
+      var c = classify(p);
+      if (c.cls === 'h') {
+        container.appendChild(el('p', { class: 'h', text: c.text }));
+      } else if (c.cls) {
+        var box = el('div', { class: 'reading-box ' + c.cls });
+        box.appendChild(el('span', { class: 'label', text: c.label }));
+        splitText(c.text).forEach(function (t) { box.appendChild(el('p', { text: t })); });
+        container.appendChild(box);
+      } else {
+        splitText(c.text).forEach(function (t) { container.appendChild(el('p', { text: t })); });
+      }
+    });
+  };
+  function splitText(t) {
+    return String(t).split(/\n+/).filter(function (x) { return x.trim(); });
+  }
+  function wordCount(paras) {
+    return (paras || []).reduce(function (s, p) { return s + String(p).trim().split(/\s+/).length; }, 0);
+  }
+  OS.wordCount = wordCount;
+
+  /* ======================= خانه ======================= */
+
+  /* متنِ عربیِ استخراج‌شده سطر‌به‌سطر است؛ سطرها را به پاراگراف‌های پیوسته تبدیل می‌کنیم
+     و شماره‌های لاتین را به ارقامِ عربی می‌بریم تا یکدست دیده شود. */
+  function arToParas(raw) {
+    var txt = String(raw || '')
+      .replace(/\r/g, '\n')
+      .split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join(' ')
+      .replace(/([0-9])/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; })
+      .replace(/\s+/g, ' ').trim();
+    if (!txt) return [];
+    var parts = txt.split(/(?=\s[٠-٩]{1,2}\.\s)/);
+    return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+
+  OS.views.home = function () {
+    var root = OS.clear($('#view-home'));
+    root.hidden = false;
+
+    var hero = el('section', { class: 'hero' }, [
+      el('div', { class: 'kicker', text: 'درگاه مطالعهٔ صفحه‌به‌صفحه' }),
+      el('h1', { text: 'اصولیار' }),
+      el('p', { class: 'lead', text: 'کتاب «الوسیط فی أصول الفقه» آیت‌الله جعفر سبحانی — هر صفحه با نُه تب: متن عربی، صفحهٔ PDF اصل، صفحهٔ PDF شرح، نکات تکمیلی استاد، شرح کامل، خلاصه، ترجمه، اصطلاحات کلیدی و نمودار.' })
+    ]);
+
+    var last = OS.settings.lastPage || { 1: 1, 2: 5 };
+    var lastVol = OS.settings.volume || 1;
+    var quick = el('div', { class: 'quick' }, [
+      quickCard('#/p/' + lastVol + '/' + (last[lastVol] || 1), 'ادامهٔ مطالعه', 'آخرین صفحه‌ای که خواندید: جلد ' + fa(lastVol) + '، صفحهٔ ' + fa(last[lastVol] || 1)),
+      quickCard('#/p/1/1', 'از آغازِ کتاب', 'جلد یکم، از صفحهٔ نخست'),
+      quickCard('#/summary', 'خلاصهٔ دو جلد', 'متنِ کاملِ خلاصه + دانلودِ فایل'),
+      quickCard('#/library', 'کتابخانه', 'فایل‌های PDF و DOCX برای دانلود'),
+      quickCard('#/search', 'جست‌وجو در کتاب', 'در ترجمه، شرح، خلاصه و اصطلاحات'),
+      quickCard('#/admin', 'پنل استاد', 'ثبتِ نکات تکمیلی و ویرایشِ متن‌ها')
+    ]);
+
+    var stats = el('div', { class: 'stats' }, [
+      stat('۴۹۲', 'صفحهٔ توضیح‌داده‌شده'),
+      stat('۹', 'تب برای هر صفحه'),
+      stat('۵۴', 'نمودار'),
+      stat('۱۳۱ هزار', 'واژهٔ شرح'),
+      stat('۱۱۷ هزار', 'واژهٔ ترجمه')
+    ]);
+
+    var zoom = el('div', { class: 'card', style: '' }, []);
+    zoom.appendChild(el('div', { class: 'panel' }, [
+      el('div', { class: 'panel-head' }, [el('h3', { text: 'از کجا شروع کنم؟' })]),
+      el('ol', { class: 'steps' }, [
+        el('li', { text: 'صفحه را از نوارِ بالا انتخاب کنید (یا از فهرست، مبحث را پیدا کنید).' }),
+        el('li', { text: 'تبِ «ترجمه» را بخوانید، بعد «شرح کامل» را برای فهمِ عمیق‌تر.' }),
+        el('li', { text: 'برای مرورِ سریع، تبِ «خلاصهٔ کامل» و «نمودار» کافی است.' }),
+        el('li', { text: 'نکاتِ استاد در همان صفحه، زیرِ تبِ «نکات تکمیلی استاد» می‌آید.' })
+      ])
+    ]));
+
+    var grid = el('div', { class: 'hero-grid' }, [
+      el('div', {}, [quick, stats]),
+      el('div', {}, [zoom])
+    ]);
+    hero.appendChild(grid);
+    root.appendChild(hero);
+
+    var vol2 = el('div', { class: 'card' }, []);
+    var v2panel = el('div', { class: 'panel' });
+    v2panel.appendChild(el('div', { class: 'panel-head' }, [
+      el('h3', { text: 'فهرستِ مباحث — ۵۴ بخش در دو جلد' }),
+      el('a', { class: 'btn btn-sm', href: '#/summary', text: 'خلاصهٔ کامل' })
+    ]));
+    var cols = el('div', { class: 'toc2' });
+    v2panel.appendChild(cols);
+    vol2.appendChild(v2panel);
+    root.appendChild(el('div', { style: 'height:.8rem' }));
+    root.appendChild(vol2);
+
+    OS.data.toc().then(function (toc) {
+      [1, 2].forEach(function (v) {
+        var col = el('div', { class: 'toc2-col' }, [
+          el('h4', { text: 'جلد ' + fa(v) + ' · تا صفحهٔ ' + fa(v === 1 ? 246 : 250) })
+        ]);
+        toc.filter(function (s) { return s.vol === v; }).forEach(function (s) {
+          col.appendChild(el('a', { class: 'toc2-item', href: '#/p/' + v + '/' + s.start }, [
+            el('b', { text: s.title }),
+            el('span', { text: 'ص ' + fa(s.start) + '–' + fa(s.end) })
+          ]));
+        });
+        cols.appendChild(col);
+      });
+    });
+  };
+  function quickCard(href, title, note) {
+    return el('a', { class: 'quick-card', href: href }, [el('b', { text: title }), el('span', { text: note })]);
+  }
+  function stat(b, s) {
+    return el('div', { class: 'stat' }, [el('b', { text: b }), el('span', { text: s })]);
+  }
+
+
+  /* ---------------- نوارِ حالتِ ویرایش (فقط استاد) ---------------- */
+  function editBar(vol, page) {
+    return el('div', { class: 'edit-bar' }, [
+      el('span', { class: 'edit-dot', 'aria-hidden': 'true' }),
+      el('div', { class: 'edit-bar-text' }, [
+        el('b', { text: 'حالتِ ویرایشِ استاد' }),
+        el('span', { class: 'small muted', text: 'همین صفحه با همهٔ تب‌ها باز است؛ متنِ هر تب را همان‌جا ویرایش و ذخیره کنید.' })
+      ]),
+      el('div', { class: 'edit-bar-tools' }, [
+        btn('💾 ذخیره', 'btn-sm btn-primary', function () { if (OS.admin && OS.admin.save) OS.admin.save(); }),
+        btn('نکات استاد', 'btn-sm', function () { location.hash = '#/p/' + vol + '/' + page + '/notes'; }),
+        btn('⬇ پشتیبان', 'btn-sm', function () { if (OS.admin && OS.admin.backup) OS.admin.backup(); }),
+        btn('🚀 انتشار', 'btn-sm', function () { if (OS.admin && OS.admin.publishDialog) OS.admin.publishDialog(); }),
+        btn('پنل', 'btn-sm', function () { location.hash = '#/admin'; }),
+        btn('پایانِ ویرایش', 'btn-sm btn-ghost', function () { if (OS.admin && OS.admin.logout) OS.admin.logout(); })
+      ])
+    ]);
+  }
+
+  /* ---------------- پانویس: لینکِ همان صفحه در کتابخانهٔ فقاهت ---------------- */
+  function eshiaFoot(vol, page) {
+    var max = vol === 1 ? 246 : 250;
+    var base = C.eshia.base;
+    return el('div', { class: 'eshia-foot' }, [
+      el('div', { class: 'eshia-foot-title' }, [
+        el('b', { text: 'متنِ این صفحه در کتابخانهٔ مدرسهٔ فقاهت' }),
+        el('span', { class: 'small muted', text: 'جلد ' + fa(vol) + '، صفحهٔ ' + fa(page) + ' — همین صفحه، همان‌جا هم در دسترس است.' })
+      ]),
+      el('div', { class: 'eshia-foot-links' }, [
+        el('a', {
+          class: 'eshia-url', target: '_blank', rel: 'noopener noreferrer',
+          href: base + '/' + vol + '/' + page,
+          text: 'lib.eshia.ir/' + C.eshia.bookId + '/' + fa(vol) + '/' + fa(page)
+        }),
+        linkBtn(base + '/' + vol + '/' + page, 'باز کردنِ صفحه در فقاهت', 'btn-sm btn-primary'),
+        linkBtn(base + '/' + vol + '/0', 'شناسنامهٔ کتاب', 'btn-sm'),
+        linkBtn(base + '/' + vol + '/' + (max + 1), 'فهرستِ جلد ' + fa(vol), 'btn-sm')
+      ])
+    ]);
+  }
+
+  /* ---------------- ویرایشگرِ درجای متن (برای استاد) ---------------- */
+  function inlineEditor(panel, body, vol, page, key, label, text, hasOverride, opts) {
+    opts = opts || {};
+    var ta = el('textarea', { class: 'textarea edit-textarea', rows: String(opts.rows || 16), spellcheck: 'false' });
+    ta.value = text || '';
+    var preview = el('div', { class: 'reading' + (opts.arabic ? ' arabic-text' : ''), style: 'display:none' });
+    var taWrap = el('div', {}, [ta]);
+
+    function renderPreview() {
+      var paras = opts.arabic ? arToParas(ta.value) : String(ta.value).split('\n').filter(function (x) { return x.trim(); });
+      OS.renderParagraphs(preview, paras, { emptyTitle: 'متنی نوشته نشده است' });
+    }
+
+    var btnView = btn('دیدنِ متن', 'btn-sm', function () {
+      if (taWrap.hidden) { taWrap.hidden = false; preview.hidden = true; btnView.textContent = 'دیدنِ متن'; }
+      else { renderPreview(); taWrap.hidden = true; preview.hidden = false; btnView.textContent = 'برگشت به ویرایش'; }
+    });
+
+    body.appendChild(el('p', { class: 'small muted', text: opts.hint ||
+      'هر پاراگراف را در یک خطِ جدا بنویسید. خطِ خالی لازم نیست. برای کادرِ مثال/نکته/پرسش، خط را با «مثال:»، «نکته:»، «پرسش:» یا «پاسخ:» شروع کنید؛ عنوانِ پاراگراف را با «◆» بیاورید.' }));
+    body.appendChild(taWrap);
+    body.appendChild(preview);
+    body.appendChild(el('div', { class: 'edit-actions' }, [
+      btn('💾 ذخیره', 'btn-primary', function () {
+        var v = String(ta.value).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+        if (!v) {
+          OS.revertEdits(vol, page, key);
+          OS.toast('خالی شد؛ متنِ اصلی نمایش داده می‌شود.', 'ok');
+        } else {
+          var patch = {};
+          patch[key] = v;
+          OS.setEdits(vol, page, patch);
+          OS.toast('متنِ ' + label + ' ذخیره شد.', 'ok');
+        }
+        OS._openEditor = null;
+        OS.rerender();
+      }),
+      btnView,
+      btn('بازگشت به متنِ اصلی', 'btn-sm', function () {
+        if (!confirm('متنِ ' + label + ' به نسخهٔ اصلی برگردد؟ (ویرایشِ شما پاک می‌شود)')) return;
+        OS.revertEdits(vol, page, key);
+        OS.toast('به متنِ اصلی برگشت.', 'ok');
+        OS._openEditor = null;
+        OS.rerender();
+      }),
+      btn('لغو', 'btn-sm btn-ghost', function () { OS._openEditor = null; OS.rerender(); }),
+      hasOverride ? badge('ویرایش‌شده توسط استاد', 'badge-admin') : null
+    ]));
+    panel.appendChild(body);
+  }
+
+  /* ======================= صفحهٔ کتاب ======================= */
+  OS.views.page = function (vol, page, tabId) {
+    var root = OS.clear($('#view-page'));
+    root.hidden = false;
+    var tabs = C.tabs;
+    tabId = tabId || 'translation';
+    if (tabs.every(function (t) { return t.id !== tabId; })) tabId = 'translation';
+
+    root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاری…' })]));
+
+    Promise.all([OS.data.page(vol, page), OS.data.toc(), OS.data.terms()]).then(function (res) {
+      var pg = res[0], toc = res[1];
+      OS.clear(root);
+      if (!pg) {
+        root.appendChild(el('div', { class: 'empty' }, [
+          el('b', { text: 'این صفحه در داده‌ها نیست' }),
+          el('span', { text: 'شمارهٔ صفحه را بررسی کنید (جلد ' + fa(vol) + ' تا صفحهٔ ' + fa(vol === 1 ? 246 : 250) + ').' })
+        ]));
+        return;
+      }
+      var sec = toc.filter(function (s) { return s.id === pg.sec; })[0] || {};
+      var ed = OS.getEdits(vol, page);
+
+      /* --- سرصفحه --- */
+      var head = el('div', { class: 'page-head' });
+      var left = el('div', {}, [
+        el('div', { class: 'kicker', text: 'جلد ' + fa(vol) + ' · صفحهٔ ' + fa(page) + ' · صفحهٔ PDF ' + fa(pg.pdf) }),
+        el('h2', { text: sec.title || 'بدون عنوان' }),
+        el('div', { class: 'ar', text: sec.arTitle || '' }),
+        el('div', { class: 'badges' }, [
+          badge('بخش: ' + (sec.start ? fa(sec.start) + '–' + fa(sec.end) : '—')),
+          badge('PDF اصل: ص ' + fa(pg.pdf)),
+          ed.notes && ed.notes.length ? badge('نکات استاد: ' + fa(ed.notes.length), 'badge-admin') : null,
+          OS.marks.isDone(vol, page) ? badge('خوانده‌شده', 'badge-ok') : null,
+          OS.marks.isStar(vol, page) ? badge('نشان‌شده') : null
+        ])
+      ]);
+      var actions = el('div', { class: 'page-actions' }, [
+        linkBtn('https://lib.eshia.ir/' + C.eshia.bookId + '/' + vol + '/' + page, 'متن در سایت فقاهت', 'btn-sm'),
+        btn('نشان‌کردن', 'btn-sm', function (e) {
+          OS.marks.toggleStar(vol, page);
+          OS.views.page(vol, page, tabId);
+          e.target.textContent = OS.marks.isStar(vol, page) ? 'نشان‌شده ✓' : 'نشان‌کردن';
+        }),
+        btn(OS.marks.isDone(vol, page) ? 'خوانده شد ✓' : 'خوانده شد', 'btn-sm', function () {
+          OS.marks.toggleDone(vol, page);
+          OS.views.page(vol, page, tabId);
+        }),
+        OS.isEditing()
+          ? btn('ویرایشگرِ کامل', 'btn-sm', function () { location.hash = '#/admin/page/' + vol + '/' + page; })
+          : (OS.auth.isLoggedIn() ? btn('ویرایش این صفحه', 'btn-sm btn-primary', function () { location.hash = '#/admin/page/' + vol + '/' + page; }) : null)
+      ]);
+      head.appendChild(left);
+      head.appendChild(actions);
+      root.appendChild(head);
+
+      if (OS.isEditing()) {
+        root.appendChild(editBar(vol, page));
+      }
+
+      /* --- تب‌ها --- */
+      var tabsBar = el('div', { class: 'tabs' }, [el('div', { class: 'tabs-scroll', role: 'tablist' })]);
+      var scroll = tabsBar.querySelector('.tabs-scroll');
+      tabs.forEach(function (t) {
+        var count = '';
+        if (t.id === 'notes' && ed.notes) count = fa(ed.notes.length);
+        if (t.id === 'translation') count = fa(wordCount(pg.tr));
+        if (t.id === 'sharh') count = fa(wordCount(pg.sh));
+        if (t.id === 'kholase') count = fa(wordCount(pg.kh));
+        if (t.id === 'terms') count = fa((pg.terms || []).length);
+        var b = el('button', {
+          type: 'button', class: 'tab', role: 'tab',
+          'aria-selected': t.id === tabId ? 'true' : 'false',
+          'data-tab': t.id, title: t.title
+        }, [t.short || t.title, count ? el('span', { class: 'n', text: count }) : null]);
+        b.addEventListener('click', function () {
+          location.hash = '#/p/' + vol + '/' + page + '/' + t.id;
+        });
+        scroll.appendChild(b);
+      });
+      root.appendChild(tabsBar);
+
+      /* --- پنل --- */
+      var panel = el('div', { class: 'panel', id: 'tab-panel' });
+      root.appendChild(panel);
+
+      /* --- پیمایشِ پایین --- */
+      var foot = el('div', { class: 'panel-tools', style: 'margin-top:.8rem;justify-content:space-between' }, [
+        btn('→ صفحهٔ قبل', 'btn-sm', function () { go(vol, page - 1); }),
+        btn('صفحهٔ بعد ←', 'btn-sm btn-primary', function () { go(vol, page + 1); })
+      ]);
+      root.appendChild(foot);
+      root.appendChild(eshiaFoot(vol, page));
+
+      /* اگر استاد به صفحه/تبِ دیگری رفت، ادیتورِ باز به‌طورِ خودکار بسته شود */
+      var target = vol + '-' + page + '-' + tabId;
+      if (OS._editTarget !== target) { OS._openEditor = null; OS._editTarget = target; }
+
+      renderTab(panel, tabId, vol, page, pg, sec, ed);
+      OS.settings.volume = vol;
+      OS.settings.lastPage = OS.settings.lastPage || {};
+      OS.settings.lastPage[vol] = page;
+      OS.saveSettings();
+      syncPagebar(vol, page);
+      markTocActive(pg.sec);
+    }).catch(function (e) {
+      OS.clear(root);
+      root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'خطا در بارگذاریِ داده' }), el('span', { text: 'اتصال یا فایل‌های data را بررسی کنید.' })]));
+    });
+  };
+
+  function go(vol, page) {
+    var max = vol === 1 ? 246 : 250;
+    var min = vol === 1 ? 1 : 5;
+    if (page < min) { vol = vol === 1 ? 1 : 1; page = vol === 1 ? 246 : 1; }
+    if (page > max) { if (vol === 1) { vol = 2; page = 5; } else { page = max; } }
+    location.hash = '#/p/' + vol + '/' + page;
+  }
+
+  function renderTab(panel, tabId, vol, page, pg, sec, ed) {
+    OS.clear(panel);
+    var headRow, body;
+    function withHead(title, tools) {
+      headRow = el('div', { class: 'panel-head' }, [
+        el('h3', { text: title }),
+        el('div', { class: 'panel-tools' }, tools || [])
+      ]);
+      panel.appendChild(headRow);
+      body = el('div', {});
+      panel.appendChild(body);
+      return body;
+    }
+
+    if (tabId === 'arabic') {
+      var arText = ed.ar != null ? String(ed.ar) : (pg.ar || '');
+      if (OS.isEditing() && OS._openEditor === 'ar') {
+        withHead('ویرایشِ متنِ عربی — صفحهٔ ' + fa(page), [badge('حالتِ ویرایش', 'badge-admin')]);
+        inlineEditor(panel, body, vol, page, 'ar', 'متنِ عربی', arToParas(arText).join('\n\n'), ed.ar != null, { arabic: true, rows: 16 });
+        return;
+      }
+      withHead('متنِ کاملِ عربی — صفحهٔ ' + fa(page), [
+        btn('کپی', 'btn-sm', function () { copyText(arText); }),
+        linkBtn(C.eshia.base + '/' + vol + '/' + page, 'متنِ تمیز در فقاهت', 'btn-sm'),
+        btn('PDF این صفحه', 'btn-sm', function () { location.hash = '#/p/' + vol + '/' + page + '/pdf'; }),
+        ed.ar != null ? badge('ویرایش‌شده توسط استاد', 'badge-admin') : null,
+        OS.isEditing() ? btn('✎ ویرایشِ متنِ عربی', 'btn-sm btn-primary', function () { OS._openEditor = 'ar'; OS.rerender(); }) : null
+      ]);
+      body.className = 'reading arabic-text';
+      var arParas = arToParas(arText);
+      OS.renderParagraphs(body, arParas, { emptyTitle: 'متنِ عربیِ این صفحه استخراج نشده است' });
+      body.appendChild(el('p', { class: 'small muted', text: 'این متن به‌صورتِ خودکار از PDF استخراج شده است؛ برای اطمینانِ کامل، تبِ «صفحه در PDF اصل» را ببینید.' }));
+      return;
+    }
+
+    if (tabId === 'pdf' || tabId === 'pdfsharh') {
+      var isOrig = tabId === 'pdf';
+      var src = isOrig ? C.pdf.original : C.pdf.sharh;
+      var pageNo = isOrig ? pg.pdf : sharhPage(pg);
+      withHead(isOrig ? 'صفحهٔ ' + fa(page) + ' در PDFِ اصل' : 'صفحهٔ متناظر در PDFِ شرح', [
+        linkBtn(src + '#page=' + pageNo, 'باز کردن در پنجرهٔ تازه', 'btn-sm'),
+        btn('بستنِ نمایش', 'btn-sm', function () { OS.clear(body); })
+      ]);
+      body.appendChild(el('div', { class: 'pdf-note' }, [
+        el('span', { class: 'small muted', text: isOrig
+          ? 'صفحهٔ ' + fa(pageNo) + ' از فایلِ اصلیِ عربی (۵۲۱ صفحه).'
+          : 'صفحهٔ ' + fa(pageNo) + ' از فایلِ PDFِ شرحِ فارسی (۴۹۰ صفحه). شمارهٔ صفحه با تناسبِ متناظر محاسبه می‌شود.' })
+      ]));
+      var frame = el('iframe', {
+        class: 'pdf-frame', src: src + '#page=' + pageNo + '&zoom=page-width&view=FitH',
+        title: 'نمایش PDF', loading: 'lazy'
+      });
+      body.appendChild(frame);
+      return;
+    }
+
+    if (tabId === 'notes') {
+      var editingNotes = OS.isEditing();
+      withHead('نکات تکمیلیِ استاد', [
+        editingNotes
+          ? badge('در حالِ ویرایش', 'badge-admin')
+          : (OS.auth.isLoggedIn()
+            ? btn('ویرایشِ نکات', 'btn-sm btn-primary', function () { OS.editMode = true; OS.views.page(vol, page, 'notes'); })
+            : el('span', { class: 'small muted', text: 'این بخش فقط از پنلِ استاد قابلِ ویرایش است.' }))
+      ]);
+      if (editingNotes && OS.admin && OS.admin.notesEditor) {
+        body.className = 'notes-edit-body';
+        OS.admin.notesEditor(body, vol, page, ed.notes || []);
+        return;
+      }
+      body.className = 'notes-body';
+      renderNotes(body, vol, page, ed.notes || []);
+      return;
+    }
+
+    if (tabId === 'chart') {
+      withHead('نمودارِ این بخش', [
+        sec.chart ? linkBtn(C.chartsRoot + sec.chart + '.webp', 'باز کردنِ تصویر', 'btn-sm') : null
+      ]);
+      body.className = 'chart-wrap';
+      if (sec.chart) {
+        var img = el('img', {
+          src: C.chartsRoot + sec.chart + '.webp', alt: 'نمودار ' + (sec.title || ''),
+          loading: 'lazy', width: '1000', height: '620'
+        });
+        body.appendChild(img);
+        body.appendChild(el('p', { class: 'small muted', text: 'نمودار مربوط به بخشِ «' + (sec.title || '') + '» است و برای همهٔ صفحه‌های همین بخش نمایش داده می‌شود.' }));
+      } else {
+        body.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'برای این بخش نمودار ثبت نشده است' })]));
+      }
+      return;
+    }
+
+    if (tabId === 'terms') {
+      withHead('لغات و اصطلاحاتِ کلیدیِ این صفحه', []);
+      return OS.data.termsList().then(function (list) {
+        var map = {};
+        list.forEach(function (t) { map[t.id] = t; });
+        var items = (pg.terms || []).map(function (id) { return map[id]; }).filter(Boolean);
+        if (!items.length) {
+          body.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'اصطلاحِ شاخصی در این صفحه یافت نشد' })]));
+          return;
+        }
+        var wrap = el('div', { class: 'terms' });
+        items.forEach(function (t) {
+          wrap.appendChild(el('div', { class: 'term' }, [
+            el('b', { text: t.term }),
+            el('p', { text: t.def })
+          ]));
+        });
+        body.appendChild(wrap);
+        body.appendChild(el('p', { class: 'small muted', text: 'اصطلاحات از واژه‌نامهٔ کتاب و متنِ همین صفحه استخراج شده‌اند.' }));
+      });
+    }
+
+    /* تب‌های متنی: ترجمه / شرح / خلاصه */
+    var conf = {
+      translation: { key: 'tr', title: 'ترجمهٔ فارسیِ این صفحه', over: ed.tr, props: ['translation'] },
+      sharh: { key: 'sh', title: 'شرحِ کاملِ این صفحه', over: ed.sh, props: ['sharh'] },
+      kholase: { key: 'kh', title: 'خلاصهٔ این صفحه', over: ed.kh, props: ['kholase'] }
+    }[tabId];
+
+    var paras = conf.over ? String(conf.over).split('\n').filter(function (x) { return x.trim(); }) : pg[conf.key];
+
+    if (OS.isEditing() && OS._openEditor === conf.key) {
+      withHead('ویرایشِ ' + conf.title, [badge('حالتِ ویرایش', 'badge-admin')]);
+      inlineEditor(panel, body, vol, page, conf.key, conf.title,
+        (paras || []).join('\n\n'), !!conf.over, { rows: 18 });
+      return;
+    }
+
+    var tools = [
+      btn('کپی', 'btn-sm', function () { copyText((paras || []).join('\n')); }),
+      btn('کلِ بخش', 'btn-sm', function () { showFullSection(panel, tabId, sec, vol, page); }),
+      conf.over ? badge('ویرایش‌شده توسط استاد', 'badge-admin') : null,
+      OS.isEditing() ? btn('✎ ویرایشِ این متن', 'btn-sm btn-primary', function () { OS._openEditor = conf.key; OS.rerender(); }) : null
+    ];
+    withHead(conf.title, tools);
+    body.className = 'reading';
+    OS.renderParagraphs(body, paras, {
+      emptyTitle: 'برای این صفحه متنی از این بخش نمانده است',
+      emptyNote: 'دکمهٔ «کلِ بخش» را بزنید تا متنِ کاملِ بخش را ببینید.'
+    });
+    body.appendChild(el('p', { class: 'small muted', text: 'تقسیمِ متن بر صفحه‌ها بر پایهٔ مرزهای بخش‌ها در فهرستِ رسمیِ کتاب انجام شده است؛ ممکن است یک پاراگراف در صفحهٔ پیش یا پس باشد. متنِ کاملِ بخش با دکمهٔ «کلِ بخش» در دسترس است.' }));
+  }
+
+  function sharhPage(pg) {
+    /* نگاشتِ متناظر: صفحهٔ چاپی → صفحهٔ PDFِ شرح (تقریبی و یکنوا) */
+    var total = pg.vol === 1 ? 246 : 250;
+    var ratio = 472 / 496;
+    return Math.max(18, Math.min(490, Math.round(18 + (pg.vol === 1 ? pg.p : 246 + pg.p) * ratio)));
+  }
+
+  function showFullSection(panel, tabId, sec, vol, page) {
+    var body = el('div', { class: 'reading' });
+    OS.clear(panel);
+    panel.appendChild(el('div', { class: 'panel-head' }, [
+      el('h3', { text: 'متنِ کاملِ بخش: ' + (sec.title || '') }),
+      el('div', { class: 'panel-tools' }, [
+        btn('بازگشت به صفحه', 'btn-sm', function () { OS.views.page(vol, page, tabId); })
+      ])
+    ]));
+    panel.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاری…' })]));
+    OS.data.section(sec.id).then(function (s) {
+      OS.clear(panel);
+      panel.appendChild(el('div', { class: 'panel-head' }, [
+        el('h3', { text: 'متنِ کاملِ بخش: ' + (s.title || '') }),
+        el('div', { class: 'panel-tools' }, [
+          btn('بازگشت به صفحه', 'btn-sm', function () { OS.views.page(vol, page, tabId); })
+        ])
+      ]));
+      var paras = tabId === 'translation' ? s.translation : (tabId === 'sharh' ? s.sharh : []);
+      if (tabId === 'kholase') {
+        panel.appendChild(el('div', { class: 'empty' }, [
+          el('b', { text: 'خلاصه به‌صورتِ فصل‌به‌فصل است' }),
+          el('span', { text: 'برای دیدنِ خلاصهٔ کامل، بخشِ «خلاصهٔ کتاب» را باز کنید.' })
+        ]));
+        return;
+      }
+      panel.appendChild(body);
+      OS.renderParagraphs(body, paras);
+    });
+  }
+
+  /* ---------------- نکاتِ استاد ---------------- */
+  function renderNotes(container, vol, page, blocks) {
+    if (!blocks.length) {
+      container.appendChild(el('div', { class: 'empty' }, [
+        el('b', { text: 'هنوز نکته‌ای برای این صفحه ثبت نشده است' }),
+        el('span', { text: 'استاد درس می‌تواند از پنلِ استاد، متن، عکس، صوت یا ویدیو اضافه کند.' })
+      ]));
+      return;
+    }
+    blocks.forEach(function (b) {
+      var box = el('div', { class: 'reading-box box box-note', style: 'margin-bottom:.7rem' });
+      if (b.title) box.appendChild(el('span', { class: 'label', text: b.title }));
+      if (b.type === 'text') {
+        String(b.text || '').split(/\n+/).forEach(function (t) { if (t.trim()) box.appendChild(el('p', { text: t })); });
+      } else if (b.type === 'image') {
+        box.appendChild(mediaNode(b, 'image'));
+      } else if (b.type === 'audio') {
+        box.appendChild(mediaNode(b, 'audio'));
+      } else if (b.type === 'video') {
+        box.appendChild(mediaNode(b, 'video'));
+      }
+      container.appendChild(box);
+    });
+  }
+
+  function mediaNode(b, kind) {
+    var wrap = el('div', {});
+    if (kind === 'video' && b.url) {
+      var url = String(b.url);
+      if (/^https?:\/\//i.test(url)) {
+        var iframe = el('iframe', {
+          src: url, class: 'pdf-frame', style: 'height:320px', loading: 'lazy',
+          sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
+          referrerpolicy: 'no-referrer', title: 'ویدیو'
+        });
+        wrap.appendChild(iframe);
+        wrap.appendChild(el('p', { class: 'small muted' }, [
+          el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: 'باز کردنِ ویدیو در پنجرهٔ تازه' })
+        ]));
+        return wrap;
+      }
+    }
+    if (b.url && kind !== 'video') {
+      wrap.appendChild(el('a', { href: b.url, target: '_blank', rel: 'noopener noreferrer', text: 'باز کردنِ فایل' }));
+      return wrap;
+    }
+    var ph = el('p', { class: 'small muted', text: 'در حال بارگذاری رسانه…' });
+    wrap.appendChild(ph);
+    if (b.dataUrl) {
+      var nodeD = kind === 'image' ? el('img', { src: b.dataUrl, class: 'media-preview', alt: b.title || 'تصویر نکته', loading: 'lazy' })
+        : (kind === 'audio' ? el('audio', { src: b.dataUrl, class: 'media-audio', controls: true, preload: 'none' })
+          : el('video', { src: b.dataUrl, class: 'media-preview', controls: true, preload: 'none' }));
+      wrap.replaceChild(nodeD, ph);
+      return wrap;
+    }
+    if (!b.mediaId) { ph.textContent = 'رسانه‌ای برای این نکته ثبت نشده است.'; return wrap; }
+    OS.media.get(b.mediaId).then(function (rec) {
+      if (!rec || !rec.blob) { ph.textContent = 'فایلِ رسانه در این مرورگر موجود نیست (از پشتیبان بازگردانید).'; return; }
+      var url = mediaUrls[b.mediaId] || (mediaUrls[b.mediaId] = URL.createObjectURL(rec.blob));
+      var node;
+      if (kind === 'image') node = el('img', { src: url, class: 'media-preview', alt: b.title || 'تصویر نکته', loading: 'lazy' });
+      else if (kind === 'audio') node = el('audio', { src: url, class: 'media-audio', controls: true, preload: 'none' });
+      else node = el('video', { src: url, class: 'media-preview', controls: true, preload: 'none' });
+      wrap.replaceChild(node, ph);
+    });
+    return wrap;
+  }
+
+  /* ======================= خلاصه ======================= */
+  OS.views.summary = function (vol) {
+    var root = OS.clear($('#view-summary'));
+    root.hidden = false;
+    root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاریِ خلاصه…' })]));
+    OS.data.kholase().then(function (k) {
+      OS.clear(root);
+      var v = vol === 2 ? 'j2' : 'j1';
+      var chapters = (k[v] || []).filter(function (c) { return c.paras && c.paras.length; });
+
+      var head = el('div', { class: 'page-head' }, [
+        el('div', {}, [
+          el('div', { class: 'kicker', text: 'خلاصهٔ کامل — جلد ' + fa(v === 'j1' ? 1 : 2) }),
+          el('h2', { text: v === 'j1' ? 'خلاصهٔ الوسیط — جلد یکم' : 'خلاصهٔ الوسیط — جلد دوم' }),
+          el('div', { class: 'badges' }, [
+            badge('فصل‌ها: ' + fa(chapters.length)),
+            badge('واژه: ' + fa(wordCount(chapters.reduce(function (a, c) { return a.concat(c.paras); }, []))))
+          ])
+        ]),
+        el('div', { class: 'page-actions' }, [
+          linkBtn(v === 'j1' ? 'assets/pdf/kholase-j1.docx' : 'assets/pdf/kholase-j2.docx', 'دانلود فایل خلاصه', 'btn-sm btn-primary'),
+          btn(v === 'j1' ? 'جلد دوم' : 'جلد یکم', 'btn-sm', function () { location.hash = '#/summary/' + (v === 'j1' ? 2 : 1); }),
+          btn('کپی متن', 'btn-sm', function () {
+            copyText(chapters.map(function (c) { return c.title + '\n' + c.paras.join('\n'); }).join('\n\n'));
+          })
+        ])
+      ]);
+      root.appendChild(head);
+
+      var nav = el('div', { class: 'summary-nav card' });
+      var navInner = el('div', { style: 'padding:.6rem' });
+      nav.appendChild(navInner);
+      var content = el('div', {});
+
+      navInner.appendChild(el('div', { class: 'field-label', text: 'فصل‌ها' }));
+      chapters.forEach(function (c, i) {
+        var a = el('a', { href: '#chap-' + v + '-' + i, class: 'small', text: c.title, style: 'display:block;padding:.2rem .3rem;color:inherit' });
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var target = document.getElementById('chap-' + v + '-' + i);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        navInner.appendChild(a);
+      });
+
+      chapters.forEach(function (c, i) {
+        var block = el('div', { class: 'chapter card', id: 'chap-' + v + '-' + i });
+        var inner = el('div', { style: 'padding:1rem' });
+        inner.appendChild(el('h3', { text: c.title }));
+        var reading = el('div', { class: 'reading' });
+        OS.renderParagraphs(reading, c.paras);
+        inner.appendChild(reading);
+        block.appendChild(inner);
+        content.appendChild(block);
+        content.appendChild(el('div', { style: 'height:.6rem' }));
+      });
+
+      root.appendChild(el('div', { class: 'summary-layout' }, [nav, content]));
+    });
+  };
+
+  /* ======================= کتابخانه ======================= */
+  OS.views.library = function () {
+    var root = OS.clear($('#view-library'));
+    root.hidden = false;
+    root.appendChild(el('div', { class: 'page-head' }, [
+      el('div', {}, [
+        el('div', { class: 'kicker', text: 'کتابخانه' }),
+        el('h2', { text: 'فایل‌ها و نسخه‌های قابلِ دانلود' }),
+        el('p', { class: 'small muted', text: 'همهٔ فایل‌ها محلی‌اند و بدونِ اینترنت هم باز می‌شوند.' })
+      ])
+    ]));
+    var grid = el('div', { class: 'lib-grid' });
+    C.downloads.forEach(function (d) {
+      grid.appendChild(el('div', { class: 'lib-card' }, [
+        el('b', { text: d.title }),
+        el('span', { text: d.note }),
+        el('a', { class: 'btn btn-sm btn-primary', href: d.file, download: '', text: 'دانلود' })
+      ]));
+    });
+    root.appendChild(grid);
+    root.appendChild(el('div', { style: 'height:.8rem' }));
+    root.appendChild(el('div', { class: 'panel' }, [
+      el('div', { class: 'panel-head' }, [el('h3', { text: 'ارجاع به اصلِ کتاب' })]),
+      el('p', { class: 'small', text: 'متنِ عربیِ هر صفحه در کتابخانهٔ مدرسهٔ فقاهت (lib.eshia.ir) با شمارهٔ جلد و صفحه در دسترس است؛ لینکِ هر صفحه در بالای همان صفحه آمده است.' }),
+      el('p', { class: 'small muted', text: 'نمونه: الوسیط، ج۱، ص۴۹ → lib.eshia.ir/13080/1/49' }),
+      el('a', { class: 'btn btn-sm', href: C.eshia.base, target: '_blank', rel: 'noopener noreferrer', text: 'رفتن به کتاب در فقاهت' })
+    ]));
+  };
+
+  /* ======================= جست‌وجو ======================= */
+  OS.views.search = function (q) {
+    var root = OS.clear($('#view-search'));
+    root.hidden = false;
+    var input = el('input', { type: 'search', placeholder: 'واژه یا عبارت… (مثلاً: استصحاب، مفهوم شرط، برائت)', value: q || '' });
+    var go = el('button', { class: 'btn btn-primary', type: 'button', text: 'جست‌وجو' });
+    var box = el('div', { class: 'search-box' }, [input, go]);
+    var info = el('p', { class: 'small muted', text: 'جست‌وجو در ترجمه، شرح، خلاصه، متنِ عربی و اصطلاحاتِ همهٔ ۴۹۲ صفحه انجام می‌شود.' });
+    var results = el('div', {});
+    root.appendChild(el('div', { class: 'page-head' }, [
+      el('div', {}, [el('div', { class: 'kicker', text: 'جست‌وجو' }), el('h2', { text: 'در کتاب بگرد' }), info])
+    ]));
+    root.appendChild(box);
+    root.appendChild(results);
+
+    function run() {
+      var term = input.value.trim();
+      if (term.length < 2) { OS.toast('دست‌کم دو حرف بنویسید.', 'err'); return; }
+      location.hash = '#/search?q=' + encodeURIComponent(term);
+      OS.clear(results);
+      var prog = el('div', { class: 'progress' }, [el('i')]);
+      results.appendChild(el('div', { class: 'panel' }, [
+        el('div', { class: 'panel-head' }, [el('h3', { text: 'در حال جست‌وجو…' }), el('span', { class: 'small muted', id: 'search-count' })]),
+        prog
+      ]));
+      var needle = norm(term);
+      OS.data.allChunks(function (d, t) {
+        var c = $('#search-count');
+        if (c) c.textContent = fa(Math.round(d / t * 100)) + '٪';
+        prog.firstChild.style.width = Math.round(d / t * 100) + '%';
+      }).then(function (all) {
+        var hits = [];
+        all.forEach(function (chunk) {
+          chunk.pages.forEach(function (pg) {
+            var fields = [
+              { k: 'ترجمه', v: pg.tr }, { k: 'شرح', v: pg.sh }, { k: 'خلاصه', v: pg.kh }, { k: 'متنِ عربی', v: [pg.ar] }
+            ];
+            fields.forEach(function (f) {
+              var arr = f.v || [];
+              arr.forEach(function (para) {
+                if (!para) return;
+                var n = norm(para);
+                var at = n.indexOf(needle);
+                if (at >= 0) {
+                  hits.push({ vol: pg.vol, page: pg.p, field: f.k, text: para, at: at });
+                }
+              });
+            });
+          });
+        });
+        OS.clear(results);
+        if (!hits.length) {
+          results.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'چیزی پیدا نشد' }), el('span', { text: 'واژهٔ کوتاه‌تری امتحان کنید.' })]));
+          return;
+        }
+        var byPage = {};
+        hits.forEach(function (h) {
+          var k = h.vol + '-' + h.page;
+          byPage[k] = byPage[k] || { vol: h.vol, page: h.page, items: [] };
+          byPage[k].items.push(h);
+        });
+        var keys = Object.keys(byPage);
+        results.appendChild(el('p', { class: 'small muted', text: fa(hits.length) + ' نتیجه در ' + fa(keys.length) + ' صفحه' }));
+        keys.slice(0, 300).forEach(function (k) {
+          var g = byPage[k];
+          var card = el('div', { class: 'result' });
+          card.appendChild(el('a', { href: '#/p/' + g.vol + '/' + g.page, text: 'جلد ' + fa(g.vol) + ' · صفحهٔ ' + fa(g.page) }));
+          g.items.slice(0, 2).forEach(function (h) {
+            card.appendChild(el('p', { class: 'small' }, [
+              el('b', { text: h.field + ': ' }),
+              excerpt(h.text, needle)
+            ]));
+          });
+          results.appendChild(card);
+        });
+      });
+    }
+    go.addEventListener('click', run);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+    if (q) setTimeout(run, 60);
+  };
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[يى]/g, 'ی').replace(/[ك]/g, 'ک')
+      .replace(/[\u064B-\u065F\u0670\u200c\u200f]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+  function excerpt(text, needle) {
+    var n = norm(text);
+    var at = n.indexOf(needle);
+    var s = Math.max(0, at - 60);
+    var frag = String(text).slice(s, at + needle.length + 90);
+    return (s > 0 ? '… ' : '') + frag + ' …';
+  }
+
+  /* ======================= فهرستِ کنار ======================= */
+  OS.renderToc = function () {
+    var body = OS.clear($('#toc-body'));
+    body.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاری…' })]));
+    OS.data.toc().then(function (toc) {
+      OS.clear(body);
+      [1, 2].forEach(function (v) {
+        var list = toc.filter(function (t) { return t.vol === v; });
+        var det = el('details', { class: 'toc-vol', open: v === (OS.settings.volume || 1) });
+        det.appendChild(el('summary', {}, [el('span', { text: 'جلد ' + fa(v) }), el('span', { class: 'small muted', text: fa(list.length) + ' بخش' })]));
+        var ul = el('ul', { class: 'toc-list' });
+        list.forEach(function (s) {
+          var li = el('li', { class: 'toc-item' });
+          var a = el('a', { href: '#/p/' + s.vol + '/' + s.start, 'data-sec': s.id }, [
+            el('span', { text: s.title }),
+            el('span', { class: 'p', text: 'ص ' + fa(s.start) })
+          ]);
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        det.appendChild(ul);
+        body.appendChild(det);
+      });
+    });
+  };
+  function markTocActive(secId) {
+    OS.$$('#toc-body a[data-sec]').forEach(function (a) {
+      if (a.getAttribute('data-sec') === secId) a.classList.add('active');
+      else a.classList.remove('active');
+    });
+  }
+
+  /* ======================= ابزارهای کوچک ======================= */
+  function btn(label, cls, onClick) {
+    var b = el('button', { type: 'button', class: 'btn ' + (cls || ''), text: label });
+    b.addEventListener('click', function (e) { onClick(e, b); });
+    return b;
+  }
+  function linkBtn(href, label, cls) {
+    return el('a', { class: 'btn ' + (cls || ''), href: href, target: '_blank', rel: 'noopener noreferrer', text: label });
+  }
+  function badge(text, cls) { return el('span', { class: 'badge ' + (cls || ''), text: text }); }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { OS.toast('کپی شد.', 'ok'); })
+        .catch(function () { OS.toast('کپی نشد.', 'err'); });
+    } else {
+      OS.toast('مرورگر شما از کپی پشتیبانی نمی‌کند.', 'err');
+    }
+  }
+  OS.btn = btn;
+  OS.badge = badge;
+
+  function syncPagebar(vol, page) {
+    OS.$$('.vol-switch .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.vol) === String(vol) ? 'true' : 'false');
+    });
+    var inp = $('#page-num');
+    if (inp) inp.value = page;
+    var tot = $('#page-total');
+    if (tot) tot.textContent = '/ ' + fa(vol === 1 ? 246 : 250);
+  }
+  OS.syncPagebar = syncPagebar;
+})();

@@ -1,0 +1,25 @@
+{
+ "title": "اصولیار",
+ "book": "الوسیط فی أصول الفقه — آیت‌الله جعفر سبحانی",
+ "credits": {
+  "builder": "امیرعباس اردکانی",
+  "teacher": "استاد امیرحسین حسنعلی تفتیه"
+ },
+ "eshia": {
+  "bookId": 13080,
+  "base": "https://lib.eshia.ir/13080"
+ },
+ "pdf": {
+  "original": "assets/pdf/original.pdf",
+  "sharh": "assets/pdf/sharh.pdf"
+ },
+ "pageCounts": {
+  "v1": 246,
+  "v2": 250
+ },
+ "words": {
+  "translation": 117493,
+  "sharh": 118039
+ },
+ "generated": "2026-12-20"
+}

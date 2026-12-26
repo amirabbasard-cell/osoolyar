@@ -1,0 +1,219 @@
+/* اصولیار — راه‌انداز و مسیریاب */
+(function () {
+  'use strict';
+  var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
+
+  var VIEWS = ['home', 'page', 'summary', 'library', 'search', 'admin'];
+
+  function showView(name) {
+    VIEWS.forEach(function (v) {
+      var node = $('#view-' + v);
+      if (node) node.hidden = (v !== name);
+    });
+  }
+
+  /* ---------------- مسیریاب ---------------- */
+  function route() {
+    var hash = location.hash.replace(/^#/, '');
+    var parts = hash.split('?');
+    var path = parts[0].replace(/^\/+/, '');
+    var query = parts[1] || '';
+    var seg = path.split('/').filter(Boolean);
+
+    closeDrawer();
+    closeAppearance();
+
+    if (!seg.length) { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
+
+    if (seg[0] === 'p' && seg[1] && seg[2]) {
+      var vol = seg[1] === '2' ? 2 : 1;
+      var asked = parseInt(seg[2], 10) || 1;
+      var page = Math.max(1, asked);
+      var max = vol === 1 ? 246 : 250;
+      if (vol === 2) page = Math.max(5, page);
+      page = Math.min(max, page);
+      if (asked !== page && !route._warned) {
+        route._warned = true;
+        OS.toast('صفحهٔ ' + fa(asked) + ' در جلد ' + fa(vol) + ' نیست؛ صفحهٔ ' + fa(page) + ' نمایش داده شد.', 'err', 3500);
+        setTimeout(function () { route._warned = false; }, 1200);
+      }
+      showView('page');
+      OS.views.page(vol, page, seg[3]);
+      document.title = 'اصولیار | جلد ' + fa(vol) + ' · صفحهٔ ' + fa(page);
+      window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+      return;
+    }
+    if (seg[0] === 'summary') { showView('summary'); OS.views.summary(seg[1] === '2' ? 2 : 1); document.title = 'اصولیار | خلاصهٔ کتاب'; return; }
+    if (seg[0] === 'library') { showView('library'); OS.views.library(); document.title = 'اصولیار | کتابخانه'; return; }
+    if (seg[0] === 'search') {
+      showView('search');
+      var q = '';
+      query.split('&').forEach(function (kv) { var p = kv.split('='); if (p[0] === 'q') q = decodeURIComponent(p[1] || ''); });
+      OS.views.search(q);
+      document.title = 'اصولیار | جست‌وجو';
+      return;
+    }
+    if (seg[0] === 'admin') {
+      showView('admin');
+      var av = seg[1] === 'page' && seg[2] ? (+seg[2] === 2 ? 2 : 1) : null;
+      var ap = seg[1] === 'page' && seg[3] ? Math.max(1, parseInt(seg[3], 10) || 1) : null;
+      OS.admin.render(av, ap);
+      document.title = 'اصولیار | پنل استاد';
+      return;
+    }
+    showView('home'); OS.views.home();
+  }
+
+  /* ---------------- پوسته و فونت ---------------- */
+  function closeAppearance() {
+    var p = $('#appearance-panel');
+    if (p) p.hidden = true;
+    var b = $('#btn-appearance');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function toggleAppearance() {
+    var p = $('#appearance-panel');
+    var open = p.hidden;
+    p.hidden = !open;
+    $('#btn-appearance').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  /* ---------------- کشوی فهرست ---------------- */
+  function openDrawer() {
+    OS.renderToc();
+    $('#toc-drawer').hidden = false;
+    $('#scrim').hidden = false;
+    $('#btn-menu').setAttribute('aria-expanded', 'true');
+  }
+  function closeDrawer() {
+    var d = $('#toc-drawer');
+    if (d) d.hidden = true;
+    var s = $('#scrim');
+    if (s) s.hidden = true;
+    var m = $('#btn-menu');
+    if (m) m.setAttribute('aria-expanded', 'false');
+  }
+
+  /* ---------------- جست‌وجوی سریع ---------------- */
+  function openSearch() { location.hash = '#/search'; setTimeout(function () { var i = $('#view-search input'); if (i) i.focus(); }, 120); }
+
+  /* ---------------- اتصالِ رویدادها ---------------- */
+  function wire() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!(t instanceof Element)) return;
+      if (!t.closest('.dropdown')) closeAppearance();
+    });
+
+    $('#btn-appearance').addEventListener('click', toggleAppearance);
+    $('#theme-swatches').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-theme]');
+      if (b) { OS.setTheme(b.dataset.theme); OS.toast('پوسته: ' + b.getAttribute('aria-label'), 'ok', 1500); }
+    });
+    $('#font-seg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-font]');
+      if (!b) return;
+      OS.setFont(b.dataset.font);
+      OS.toast('فونت: ' + b.textContent, 'ok', 1500);
+    });
+    OS.$$('#appearance-panel button[data-fs]').forEach(function (b) {
+      b.addEventListener('click', function () { OS.setFs(b.dataset.fs === '+' ? 1 : -1); });
+    });
+
+    $('#btn-menu').addEventListener('click', openDrawer);
+    $('#btn-toc').addEventListener('click', openDrawer);
+    $('#btn-toc-close').addEventListener('click', closeDrawer);
+    $('#scrim').addEventListener('click', closeDrawer);
+    $('#btn-search').addEventListener('click', openSearch);
+
+    OS.$$('.vol-switch .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = +b.dataset.vol;
+        var last = (OS.settings.lastPage || {})[v] || (v === 1 ? 1 : 5);
+        location.hash = '#/p/' + v + '/' + last;
+      });
+    });
+
+    $('#page-num').addEventListener('change', function () {
+      var v = OS.settings.volume || 1;
+      var p = Math.max(1, parseInt(this.value, 10) || 1);
+      location.hash = '#/p/' + v + '/' + p;
+    });
+    $('#btn-prev').addEventListener('click', function () { step(-1); });
+    $('#btn-next').addEventListener('click', function () { step(1); });
+
+    $('#modal').addEventListener('click', function (e) {
+      if (e.target === this) OS.closeDialog();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowLeft') { step(1); }
+      else if (e.key === 'ArrowRight') { step(-1); }
+      else if (e.key === '/') { e.preventDefault(); openSearch(); }
+      else if (e.key === 'Escape') { closeDrawer(); closeAppearance(); OS.closeDialog(); }
+    });
+
+    window.addEventListener('hashchange', route);
+
+    /* تمدیدِ نشست با فعالیت */
+    ['click', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (OS.auth.isLoggedIn()) OS.auth.touch(); }, { passive: true });
+    });
+  }
+
+  function step(delta) {
+    var m = location.hash.match(/^#\/p\/(\d)\/(\d+)/);
+    var vol = m ? +m[1] : (OS.settings.volume || 1);
+    var page = m ? +m[2] : ((OS.settings.lastPage || {})[vol] || 1);
+    page += delta;
+    var min = vol === 1 ? 1 : 5, max = vol === 1 ? 246 : 250;
+    if (page < min) { if (vol === 2) { vol = 1; page = 246; } else page = min; }
+    if (page > max) { if (vol === 1) { vol = 2; page = 5; } else page = max; }
+    location.hash = '#/p/' + vol + '/' + page;
+  }
+
+  OS.rerender = function () { route(); };
+
+  /* ---------------- شروع ---------------- */
+  function boot() {
+    OS.applySettings();
+    wire();
+    /* اگر تبِ دیگری نشست را تصرف کرد، این تب از حالتِ ویرایش بیرون بیاید */
+    OS.lock.onTakeover(function () {
+      if (!OS.auth.isLoggedIn()) return;
+      OS.editMode = false;
+      OS.auth.logout();
+      OS.toast('نشستِ ویرایش در تبِ دیگری باز شد؛ این تب از حالتِ ویرایش خارج شد.', 'err', 6000);
+      route();
+    });
+    /* نسخهٔ منتشرشدهٔ ویرایش‌ها (اگر در مخزن باشد) */
+    fetch(C.dataRoot + 'edits.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.pages && typeof j.pages === 'object') {
+          OS.publishedEdits = j;
+        }
+      })
+      .catch(function () { /* نبودِ فایل اشکال ندارد */ })
+      .then(function () {
+        route();
+        checkLotusc();
+      });
+  }
+
+  /* بررسیِ وجودِ فونتِ ایران لوتوس */
+  function checkLotusc() {
+    if (!document.fonts || !document.fonts.check) return;
+    document.fonts.ready.then(function () {
+      var ok = false;
+      try { ok = document.fonts.check('16px IRANLotusc'); } catch (e) { ok = false; }
+      var hint = $('#lotusc-hint');
+      if (hint && !ok) hint.hidden = false;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
