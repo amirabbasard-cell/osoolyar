@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'library', 'resume', 'search', 'admin'];
 
   function showView(name) {
     document.body.setAttribute('data-view', name);
@@ -77,7 +77,8 @@
     }
     if (seg[0] === 'books') {
       var bk = (query.match(/(?:^|&)k=([a-z]+)/) || [])[1] || 'mujaz';
-      showView('books'); OS.views.books({ k: bk });
+      var bv = parseInt((query.match(/(?:^|&)v=(\d+)/) || [])[1], 10) || 0;
+      showView('books'); OS.views.books({ k: bk, v: bv });
       document.title = 'اصولیار | الموجز، المبسوط و درسِ خارج';
       window.scrollTo({ top: 0 });
       return;
@@ -98,6 +99,7 @@
     if (seg[0] === 'home') { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
     if (seg[0] === 'summary') { showView('summary'); OS.views.summary(seg[1] === '2' ? 2 : 1); document.title = 'اصولیار | خلاصهٔ کتاب'; return; }
     if (seg[0] === 'library') { showView('library'); OS.views.library(); document.title = 'اصولیار | کتابخانه'; return; }
+    if (seg[0] === 'resume') { showView('resume'); OS.views.resume(); document.title = 'اصولیار | رزومهٔ سازندهٔ سایت'; window.scrollTo({ top: 0 }); return; }
     if (seg[0] === 'search') {
       showView('search');
       var q = '';

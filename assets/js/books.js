@@ -35,6 +35,7 @@
     opts = opts || {};
     var key = opts.k && TABS.some(function (t) { return t.key === opts.k; }) ? opts.k : state.key;
     state.key = key;
+    var wantVol = +opts.v || 0;
     var root = OS.clear($('#view-books'));
     root.hidden = false;
 
@@ -85,6 +86,30 @@
       ].filter(Boolean));
       body.appendChild(head);
 
+      var volChips = el('div', { class: 'tabs-bar vol-filter' });
+      var hasVols = secs.some(function (s) { return s.v; });
+      if (hasVols) {
+        var vols = [];
+        secs.forEach(function (s) { if (s.v && vols.indexOf(s.v) < 0) vols.push(s.v); });
+        vols.sort(function (a, b) { return a - b; });
+        [{ v: 0, label: 'همهٔ جلدها' }].concat(vols.map(function (v) { return { v: v, label: 'جلد ' + num(v) }; }))
+          .forEach(function (o) {
+            volChips.appendChild(el('button', {
+              type: 'button',
+              class: 'chip' + ((wantVol === o.v) ? ' chip-on' : ''),
+              'data-v': String(o.v),
+              text: o.label,
+              onclick: function () {
+                Array.prototype.forEach.call(volChips.children, function (b) { b.classList.remove('chip-on'); });
+                this.classList.add('chip-on');
+                applyFilter(this.getAttribute('data-v'));
+                location.hash = '#/books?k=' + key + (this.getAttribute('data-v') === '0' ? '' : '&v=' + this.getAttribute('data-v'));
+              }
+            }));
+          });
+        body.appendChild(volChips);
+      }
+
       var search = el('input', { class: 'input', type: 'search', placeholder: 'جست‌وجو در عنوان‌ها و توضیح‌ها…' });
       body.appendChild(el('div', { class: 'book-search' }, [search]));
 
@@ -93,7 +118,7 @@
         list.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'برای این کتاب هنوز مدخلی ثبت نشده است.' })]));
       }
       secs.forEach(function (s) {
-        var item = el('article', { class: 'book-item', id: 'bs-' + doc.key + '-' + s.n });
+        var item = el('article', { class: 'book-item', id: 'bs-' + doc.key + '-' + s.n, 'data-v': String(s.v || 1) });
         var headRow = el('div', { class: 'book-item-head' }, [
           el('span', { class: 'q-num', text: num(s.n) }),
           el('div', { class: 'book-item-title' }, [
@@ -116,12 +141,19 @@
       });
       body.appendChild(list);
 
-      search.addEventListener('input', function () {
+      function applyFilter(v) {
         var term = search.value.trim();
         Array.prototype.forEach.call(list.querySelectorAll('.book-item'), function (it) {
-          it.hidden = !!term && it.textContent.indexOf(term) < 0;
+          var volOk = !v || v === '0' || it.getAttribute('data-v') === v;
+          var termOk = !term || it.textContent.indexOf(term) >= 0;
+          it.hidden = !(volOk && termOk);
         });
+      }
+      search.addEventListener('input', function () {
+        var on = volChips.querySelector('.chip-on');
+        applyFilter(on ? on.getAttribute('data-v') : '0');
       });
+      applyFilter(wantVol ? String(wantVol) : '0');
     });
   };
 })();

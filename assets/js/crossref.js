@@ -76,10 +76,10 @@
 
   /* ---------- تبِ «المحصول» (درسِ خارج) ---------- */
   var KH_VOL = {
-    v1: { vol: 1, label: 'جلدِ یکم', what: 'مقدمات و مبادی؛ موضوعِ علم، وضع، حقیقت و مجاز، صحیح و اعم، مشتق' },
-    v2: { vol: 2, label: 'جلدِ دوم', what: 'مباحثِ الفاظ در سطحِ خارج: اوامر و نواهی، مفاهیم، عام و خاص، مطلق و مقید' },
-    v3: { vol: 3, label: 'جلدِ سوم', what: 'حجج و امارات: قطع، ظن، خبر واحد، اجماع؛ و اصولِ عملیه: برائت، تخییر، احتیاط' },
-    v4: { vol: 4, label: 'جلدِ چهارم', what: 'استصحاب و تنبیهاتِ آن، تعارضِ ادله، و خاتمه: اجتهاد و تقلید' }
+    v1: { vol: 1, label: 'جلدِ یکم', what: 'مقدمات و مبادی؛ موضوعِ علم، وضع، حقیقت و مجاز، صحیح و اعم، مشتق، و مقصدِ اول (اوامر) تا مقدمهٔ واجب' },
+    v2: { vol: 2, label: 'جلدِ دوم', what: 'اوامر و نواهی در سطحِ خارج: ضدّ، ترتب، تخییری و کفائی، اجتماعِ امر و نهی، مفاهیم، عام و خاص، مطلق و مقید' },
+    v3: { vol: 3, label: 'جلدِ سوم', what: 'حجج و امارات: قطع، تجری، ظن، ظواهر، خبر واحد، انسداد؛ و اصولِ عملیه: برائت، تخییر، احتیاط، شبههٔ محصوره' },
+    v4: { vol: 4, label: 'جلدِ چهارم', what: 'استصحاب با شانزده تنبیه و خاتمهٔ شرائط، چهار قاعدهٔ ید/تجاوز/صحت/قرعه، و مقصدِ هشتم: تعارضِ ادله' }
   };
   OS.renderKharejTab = function (panel, sec, vol, page) {
     panel.appendChild(el('div', { class: 'small muted', text: 'در حال بارگذاریِ درسِ خارج…' }));
@@ -94,9 +94,25 @@
         el('h3', { text: 'همین مبحث در درسِ خارجِ آیت‌الله سبحانی' }),
         el('span', { class: 'small muted', text: info.label })
       ]));
-      panel.appendChild(el('p', { class: 'small', text: 'متنِ کاملِ درسِ خارج با عنوانِ «المحصول فی علم الأصول» (تقریرِ سید محمود جلالی مازندرانی) در چهار جلد منتشر شده است. این مبحث در ' + info.label + ' جای می‌گیرد: ' + info.what + '.' }));
-      var found = kh.sections.filter(function (s) { return s.v === info.vol; })[0];
-      if (found) panel.appendChild(entryCard('المحصول — ' + info.label, found));
+      panel.appendChild(el('p', { class: 'small', text: 'متنِ کاملِ درسِ خارج با عنوانِ «المحصول فی علم الأصول» (تقریرِ سید محمود جلالی مازندرانی، ۴ جلد، ۲٬۵۰۳ صفحه) منتشر شده است. این مبحث در ' + info.label + ' جای می‌گیرد: ' + info.what + '.' }));
+      var all = (kh.sections || []).filter(function (s) { return s.v === info.vol; });
+      var first = all[0];
+      if (first) panel.appendChild(entryCard('المحصول — ' + info.label + ' · مدخلِ گشایش', first));
+      if (all.length > 1) {
+        panel.appendChild(el('div', { class: 'panel-head' }, [
+          el('h3', { text: 'همهٔ مدخل‌های ' + info.label + ' در درسِ خارج' }),
+          el('span', { class: 'small muted', text: n(all.length) + ' مدخل' })
+        ]));
+        var list = el('div', { class: 'kh-list' });
+        all.forEach(function (s) {
+          list.appendChild(el('div', { class: 'kh-row' }, [
+            el('span', { class: 'q-num', text: n(s.n) }),
+            el('a', { class: 'kh-title', href: s.u, target: '_blank', rel: 'noopener noreferrer', text: s.t }),
+            el('span', { class: 'small muted kh-pages', text: 'ص ' + n(s.p) + (s.p2 > s.p ? '–' + n(s.p2) : '') })
+          ]));
+        });
+        panel.appendChild(list);
+      }
       panel.appendChild(el('div', { class: 'xref-links' }, [
         el('a', { class: 'btn btn-sm', href: 'https://lib.eshia.ir/' + base + '/' + info.vol + '/1', target: '_blank', rel: 'noopener noreferrer', text: 'آغازِ ' + info.label + ' در فقاهت ↗' }),
         el('a', { class: 'btn btn-sm btn-ghost', href: 'https://lib.eshia.ir/' + base + '/' + info.vol + '/0', target: '_blank', rel: 'noopener noreferrer', text: 'شناسنامه و فهرست ↗' }),
