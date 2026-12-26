@@ -390,7 +390,8 @@
     var root = OS.clear($('#view-dua'));
     root.hidden = false;
 
-    var printBtn = el('button', { class: 'btn btn-sm', type: 'button', text: 'چاپ / ذخیرهٔ PDF' });
+    var printBtn = el('button', { class: 'btn btn-sm', type: 'button', text: 'چاپ صفحه' });
+    printBtn.title = 'چاپ یا ذخیرهٔ PDF از همین صفحه';
     printBtn.addEventListener('click', function () { window.print(); });
     root.appendChild(el('div', { class: 'page-head' }, [
       el('div', {}, [
