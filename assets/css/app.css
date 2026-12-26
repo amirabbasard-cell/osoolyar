@@ -327,6 +327,45 @@ html[data-theme="night"] .tab .n{background:rgba(255,255,255,.12)}
 .pdf-frame{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
 .pdf-note{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.5rem}
 
+/* جایگزینِ نمایشگرِ PDF در موبایل/اندروید (iframe در این مرورگرها PDF را رندر نمی‌کند) */
+.pdf-fallback{
+  display:grid;gap:.7rem;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface-2);
+}
+.pdf-fallback h4{margin:0;font-size:1rem}
+.pdf-fallback .pdf-big{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;
+  padding:.85rem 1rem;font-size:1rem;font-weight:700;border-radius:12px;text-decoration:none;
+}
+.pdf-fallback .pdf-big.btn-primary{color:var(--accent-ink)}
+.pdf-fallback .pdf-big.btn-outline{color:var(--accent)}
+.pdf-fallback .small{margin:0;line-height:1.75}
+
+.pdf-viewer{display:grid;gap:.55rem;margin-top:.6rem}
+.pdf-canvas{
+  width:100%;height:auto;display:block;border:1px solid var(--line);
+  border-radius:var(--radius-sm);background:#fff;
+}
+.pdf-nav{flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center}
+.pdf-status{padding:.6rem;text-align:center}
+
+/* شیتِ پایین برای پنلِ فونت در موبایل */
+.dropdown-panel.panel-sheet{
+  position:fixed;left:.55rem;right:.55rem;bottom:.55rem;top:auto;inset-inline-end:auto;
+  width:auto;max-width:42rem;margin-inline:auto;max-height:76vh;overflow-y:auto;
+  z-index:95;border-radius:16px;padding:1rem;overscroll-behavior:contain;
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
+}
+.sheet-close{display:none}
+.panel-sheet .sheet-close{display:flex;justify-content:flex-end;margin:-.2rem -.2rem .55rem}
+body.sheet-open::before{
+  content:"";position:fixed;inset:0;background:rgba(8,12,20,.35);z-index:94;
+}
+@media (prefers-reduced-motion:no-preference){
+  .dropdown-panel.panel-sheet{animation:sheetIn .18s ease-out}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+
 /* اصطلاحات */
 .terms{display:grid;gap:.55rem}
 .term{border:1px solid var(--line);border-radius:var(--radius-sm);padding:.5rem .75rem;background:var(--surface-2);line-height:1.6}

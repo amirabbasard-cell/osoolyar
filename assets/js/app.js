@@ -120,17 +120,53 @@
   }
 
   /* ---------------- پوسته و فونت ---------------- */
+  /* در موبایل پنل به بدنهٔ صفحه منتقل می‌شود تا از نوارِ بالا (overflow) بیرون بزند */
+  var SHEET_MQ = window.matchMedia ? window.matchMedia('(max-width:760px)') : { matches: false };
+  function sheetMode() { return !!(SHEET_MQ && SHEET_MQ.matches); }
+  function portalPanel() {
+    var p = $('#appearance-panel');
+    if (!p) return null;
+    if (sheetMode()) {
+      if (!p._home) {
+        var dd = p.closest('.dropdown');
+        if (!dd) return p;
+        p._home = dd;
+        if (!p.querySelector('.sheet-close')) {
+          var row = document.createElement('div');
+          row.className = 'sheet-close';
+          var cl = document.createElement('button');
+          cl.type = 'button';
+          cl.className = 'btn btn-sm btn-outline';
+          cl.textContent = 'بستن ×';
+          cl.addEventListener('click', function () { closeAppearance(); });
+          row.appendChild(cl);
+          p.insertBefore(row, p.firstChild);
+        }
+        document.body.appendChild(p);
+        p.classList.add('panel-sheet');
+      }
+    } else if (p._home) {
+      p._home.appendChild(p);
+      p.classList.remove('panel-sheet');
+      p._home = null;
+    }
+    return p;
+  }
   function closeAppearance() {
     var p = $('#appearance-panel');
     if (p) p.hidden = true;
+    document.body.classList.remove('sheet-open');
     var b = $('#btn-appearance');
     if (b) b.setAttribute('aria-expanded', 'false');
   }
   function toggleAppearance() {
-    var p = $('#appearance-panel');
+    var p = portalPanel();
+    if (!p) return;
     var open = p.hidden;
     p.hidden = !open;
+    document.body.classList.toggle('sheet-open', open && p.classList.contains('panel-sheet'));
     $('#btn-appearance').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { try { p.scrollTop = 0; } catch (e) {} }
   }
 
   /* ---------------- کشوی فهرست ---------------- */
@@ -157,8 +193,20 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!(t instanceof Element)) return;
+      if (t.closest('#appearance-panel')) return;
       if (!t.closest('.dropdown')) closeAppearance();
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') closeAppearance();
+    });
+    if (SHEET_MQ && SHEET_MQ.addEventListener) {
+      SHEET_MQ.addEventListener('change', function () { closeAppearance(); portalPanel(); });
+    }
+    window.addEventListener('resize', function () {
+      var p = $('#appearance-panel');
+      if (p && !p.hidden) portalPanel();
+      else if (p) { var q = p; q.hidden = true; }
+    }, { passive: true });
 
     $('#btn-appearance').addEventListener('click', toggleAppearance);
     $('#theme-swatches').addEventListener('click', function (e) {

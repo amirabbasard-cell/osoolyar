@@ -655,20 +655,41 @@
       var isOrig = tabId === 'pdf';
       var src = isOrig ? C.pdf.original : C.pdf.sharh;
       var pageNo = isOrig ? pg.pdf : sharhPage(pg);
-      withHead(isOrig ? 'صفحهٔ ' + fa(page) + ' در PDFِ اصل' : 'صفحهٔ متناظر در PDFِ شرح', [
-        linkBtn(src + '#page=' + pageNo, 'باز کردن در پنجرهٔ تازه', 'btn-sm'),
+      var fb = pdfNeedsFallback();
+      withHead(isOrig ? 'صفحهٔ ' + fa(page) + ' در PDFِ اصل' : 'PDFِ شرحِ فارسی (صفحهٔ تقریبی ' + fa(pageNo) + ')', fb ? [
+        btn('بستنِ نمایش', 'btn-sm btn-ghost', function () { OS.clear(body); })
+      ] : [
+        linkBtn(src + '#page=' + pageNo, 'باز کردن در پنجرهٔ تازه', 'btn-sm btn-primary'),
+        el('a', { class: 'btn btn-sm', href: src, download: '', text: 'دانلودِ PDF' }),
         btn('بستنِ نمایش', 'btn-sm', function () { OS.clear(body); })
       ]);
       body.appendChild(el('div', { class: 'pdf-note' }, [
         el('span', { class: 'small muted', text: isOrig
-          ? 'صفحهٔ ' + fa(pageNo) + ' از فایلِ اصلیِ عربی (۵۲۱ صفحه).'
-          : 'صفحهٔ ' + fa(pageNo) + ' از فایلِ PDFِ شرحِ فارسی (۴۹۰ صفحه). شمارهٔ صفحه با تناسبِ متناظر محاسبه می‌شود.' })
+          ? 'صفحهٔ ' + fa(pageNo) + ' از فایلِ اصلیِ عربی (۵۲۱ صفحه) — نگاشتِ دقیق با متنِ همین صفحه.'
+          : 'صفحهٔ ' + fa(pageNo) + ' از فایلِ PDFِ شرحِ فارسی (۴۹۰ صفحه). این فایل کتابی جداگانه است و شمارهٔ صفحهٔ آن با متنِ الوسیط دقیقاً یکی نیست؛ شمارهٔ تقریبی نشان داده می‌شود و می‌توانید صفحه را جابه‌جا کنید.' })
       ]));
-      var frame = el('iframe', {
-        class: 'pdf-frame', src: src + '#page=' + pageNo + '&zoom=page-width&view=FitH',
-        title: 'نمایش PDF', loading: 'lazy'
-      });
-      body.appendChild(frame);
+      var frameSrc = src + '#page=' + pageNo + '&zoom=page-width&view=FitH';
+      function mountFrame() {
+        OS.clear(body);
+        body.appendChild(el('div', { class: 'pdf-note' }, [el('span', { class: 'small muted', text: 'اگر کادرِ زیر خالی ماند، از دکمهٔ «باز کردن در پنجرهٔ تازه» استفاده کنید.' })]));
+        body.appendChild(el('iframe', { class: 'pdf-frame', src: frameSrc, title: 'نمایش PDF', loading: 'lazy' }));
+      }
+      if (fb) {
+        body.appendChild(el('div', { class: 'pdf-fallback' }, [
+          el('h4', { text: isOrig ? 'صفحهٔ ' + fa(pageNo) + ' از PDFِ اصل' : 'صفحهٔ ' + fa(pageNo) + ' از PDFِ شرح' }),
+          el('p', { class: 'small muted', text: 'صفحه درونِ همین برنامه (موتورِ PDF.js) نمایش داده می‌شود؛ اگر تصویر نیامد، از دکمه‌های زیر استفاده کنید.' }),
+          el('div', { class: 'panel-tools' }, [
+            el('a', { class: 'btn btn-sm btn-primary', href: frameSrc, target: '_blank', rel: 'noopener noreferrer', text: '📖 باز کردن در نمایشگرِ PDF' }),
+            el('a', { class: 'btn btn-sm', href: src, download: '', text: '⬇ دانلودِ PDF' }),
+            btn('نمایشِ ساده (iframe)', 'btn-sm', function () { mountFrame(); })
+          ])
+        ]));
+        var holder = el('div', { class: 'pdf-viewer' });
+        body.appendChild(holder);
+        mountCanvas(holder, src, pageNo, isOrig);
+        return;
+      }
+      mountFrame();
       return;
     }
 
@@ -774,8 +795,109 @@
     body.appendChild(el('p', { class: 'small muted', text: 'تقسیمِ متن بر صفحه‌ها بر پایهٔ مرزهای بخش‌ها در فهرستِ رسمیِ کتاب انجام شده است؛ ممکن است یک پاراگراف در صفحهٔ پیش یا پس باشد. متنِ کاملِ بخش با دکمهٔ «کلِ بخش» در دسترس است.' }));
   }
 
+  var _pdfjs = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (_pdfjs) return _pdfjs;
+    _pdfjs = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'assets/pdfjs/pdf.min.js';
+      s.async = true;
+      s.onload = function () {
+        try {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.min.js';
+        } catch (e) {}
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = function () { reject(new Error('pdfjs')); };
+      document.head.appendChild(s);
+    });
+    return _pdfjs;
+  }
+
+  function mountCanvas(holder, src, pageNo, isOrig) {
+    OS.clear(holder);
+    var status = el('div', { class: 'pdf-status small muted', text: 'در حالِ آماده‌سازیِ نمایشِ صفحه…' });
+    var canvas = el('canvas', { class: 'pdf-canvas', role: 'img', 'aria-label': 'صفحهٔ PDF' });
+    var nav = el('div', { class: 'panel-tools pdf-nav' });
+    holder.appendChild(status);
+    holder.appendChild(canvas);
+    holder.appendChild(nav);
+
+    var doc = null, cur = Math.max(1, parseInt(pageNo, 10) || 1), total = 0, busy = false;
+
+    function fail(msg) {
+      OS.clear(holder);
+      holder.appendChild(el('div', { class: 'pdf-fallback' }, [
+        el('p', { class: 'small muted', text: msg }),
+        el('a', { class: 'btn btn-primary pdf-big', href: src + '#page=' + cur, target: '_blank', rel: 'noopener noreferrer', text: '📖 باز کردنِ فایلِ PDF' }),
+        el('a', { class: 'btn btn-outline pdf-big', href: src, download: '', text: '⬇ دانلودِ فایل' })
+      ]));
+    }
+
+    function draw() {
+      if (!doc || busy) return;
+      busy = true;
+      canvas.hidden = false;
+      status.hidden = false;
+      status.textContent = 'در حالِ نمایشِ صفحهٔ ' + fa(cur) + ' از ' + fa(total) + '…';
+      doc.getPage(cur).then(function (page) {
+        var base = page.getViewport({ scale: 1 });
+        var avail = Math.max(260, holder.clientWidth || 320) - 2;
+        var scale = avail / base.width;
+        var vp = page.getViewport({ scale: scale });
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }).then(function () {
+        status.hidden = true;
+        busy = false;
+        buildNav();
+      }).catch(function () {
+        busy = false;
+        fail('نمایشِ این صفحه ممکن نشد. از دکمه‌های زیر استفاده کنید.');
+      });
+    }
+
+    function buildNav() {
+      OS.clear(nav);
+      nav.appendChild(el('span', { class: 'small muted', text: 'صفحهٔ ' + fa(cur) + ' از ' + fa(total) }));
+      nav.appendChild(btn('→ صفحهٔ قبل', 'btn-sm', function () {
+        if (cur > 1) { cur--; draw(); }
+      }));
+      nav.appendChild(btn('صفحهٔ بعد ←', 'btn-sm btn-primary', function () {
+        if (cur < total) { cur++; draw(); }
+      }));
+      nav.appendChild(el('a', { class: 'btn btn-sm btn-ghost', href: src + '#page=' + cur, target: '_blank', rel: 'noopener noreferrer', text: 'باز کردنِ فایل' }));
+    }
+
+    loadPdfJs().then(function (pdfjs) {
+      return pdfjs.getDocument({ url: src }).promise;
+    }).then(function (d) {
+      doc = d;
+      total = d.numPages;
+      if (cur > total) cur = total;
+      draw();
+    }).catch(function () {
+      fail('موتورِ نمایشِ PDF بارگذاری نشد (اتصال یا محدودیتِ مرورگر). فایل را با دکمه‌های زیر باز کنید.');
+    });
+  }
+
+  function pdfNeedsFallback() {
+    /* iframeِ PDF در مرورگرهای موبایل/اندروید رندر نمی‌شود → مسیرِ جایگزین */
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile|Silk|Opera Mini|Windows Phone/i.test(ua)) return true;
+    if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth < 900) return true;
+    return false;
+  }
+
   function sharhPage(pg) {
-    /* نگاشتِ متناظر: صفحهٔ چاپی → صفحهٔ PDFِ شرح (تقریبی و یکنوا) */
+    /* نگاشتِ تقریبیِ صفحهٔ چاپی → صفحهٔ PDFِ شرح (آن کتاب شماره‌گذاریِ مستقل دارد) */
     var total = pg.vol === 1 ? 246 : 250;
     var ratio = 472 / 496;
     return Math.max(18, Math.min(490, Math.round(18 + (pg.vol === 1 ? pg.p : 246 + pg.p) * ratio)));
