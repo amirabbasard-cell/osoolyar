@@ -591,3 +591,37 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
 /* دکمهٔ ورود در صفحهٔ خوش‌آمدگویی */
 .welcome-cta { display: flex; flex-direction: column; align-items: center; gap: .45rem; margin: 0 0 1.2rem; text-align: center; }
 .btn-enter { font-size: 1.02rem; padding: .7rem 1.5rem; }
+
+/* ===================== ادعیهٔ مطالعه و حافظه ===================== */
+.dua-card {
+  margin: 1rem 0; padding: 1.4rem 1.3rem; border-radius: var(--radius, 16px);
+  border: 1px solid #d9e8e2;
+  background: linear-gradient(180deg, #f4faf7, #ffffff 70%);
+}
+.dua-card h3 { margin: .25rem 0 .8rem; font-size: 1.25rem; }
+.dua-ar {
+  font-size: 1.42rem; line-height: 2.5; font-weight: 700; color: #0f5f52;
+  text-align: center; margin: .4rem 0 1rem;
+  padding: .9rem 1rem; border-radius: 12px; background: #fff;
+  border: 1px solid #e2efea;
+}
+.dua-tr { text-align: center; line-height: 2.1; color: var(--text, #23302b); font-weight: 600; margin: 0 0 .8rem; }
+.dua-when { text-align: center; margin: 0 0 1rem; }
+.dua-note { line-height: 2.05; text-align: justify; }
+.dua-src { border-top: 1px dashed #d9e8e2; padding-top: .7rem; margin: .9rem 0 0; }
+.dua-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+.dhikr { border-inline-start: 3px solid #14786a; padding: .2rem .8rem; margin: .9rem 0; }
+.dhikr-ar { font-size: 1.12rem; line-height: 2.2; font-weight: 600; color: #0f5f52; margin: 0 0 .25rem; }
+.dua-fine { text-align: center; margin: 1.2rem auto 0; max-width: 46rem; line-height: 1.9; }
+.dua-foot { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin: 1.1rem 0 .3rem; }
+[data-theme="night"] .dua-card { background: #1c2422; border-color: #34413d; }
+[data-theme="night"] .dua-ar { background: #232c29; border-color: #38463f; color: #9fe3cf; }
+[data-theme="night"] .dhikr-ar { color: #9fe3cf; }
+@media (max-width: 640px) { .dua-ar { font-size: 1.16rem; line-height: 2.3; } }
+
+/* چاپِ ادعیه */
+@media print {
+  .site-header, .site-footer, .tabs-scroll, .page-head .btn, .dua-actions, .dua-foot, .dua-fine { display: none !important; }
+  .dua-card { break-inside: avoid; border: 1px solid #bbb; background: #fff; }
+  .dua-ar { border: 0; }
+}

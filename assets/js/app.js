@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'page', 'summary', 'library', 'search', 'admin'];
 
   function showView(name) {
     VIEWS.forEach(function (v) {
@@ -66,6 +66,12 @@
     if (seg[0] === 'welcome') {
       showView('welcome'); OS.views.welcome();
       document.title = 'اصولیار | خوش آمدید';
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (seg[0] === 'dua') {
+      showView('dua'); OS.views.dua();
+      document.title = 'اصولیار | دعای مطالعه و دعای حافظه';
       window.scrollTo({ top: 0 });
       return;
     }
