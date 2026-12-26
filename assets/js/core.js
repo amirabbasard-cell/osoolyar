@@ -127,7 +127,8 @@
   var edits = OS.safeGet(C.storage.edits, { pages: {}, updatedAt: null });
   if (!edits.pages || typeof edits.pages !== 'object') edits.pages = {};
   OS.edits = edits;
-  OS.publishedEdits = { pages: {} };
+  if (!edits.questions || typeof edits.questions !== 'object') edits.questions = {};
+  OS.publishedEdits = { pages: {}, questions: {} };
 
   OS.pageKey = function (vol, page) { return vol + '-' + page; };
 

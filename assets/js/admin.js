@@ -426,67 +426,86 @@
     });
   }
 
-  /* ---------------- انتشار ---------------- */
+  /* ---------------- انتشارِ یک‌کلیکی ---------------- */
   OS.admin.publishDialog = publishDialog;
+
+  /* مخزن و توکن: اول از فایلِ data/publish.json، بعد از همین مرورگر، بعد از آدرسِ سایت */
+  function pubCfg() {
+    var saved = OS.safeGet(C.storage.github, {});
+    var file = OS.publishCfg || {};
+    var repo = saved.repo || file.repo || '';
+    if (!repo) {
+      var host = location.hostname;                       /* user.github.io/repo */
+      var seg = location.pathname.split('/').filter(Boolean)[0] || '';
+      if (/\.github\.io$/.test(host) && seg) repo = host.replace(/\.github\.io$/, '') + '/' + seg;
+    }
+    return {
+      repo: repo,
+      branch: saved.branch || file.branch || (C.publish && C.publish.branch) || 'main',
+      token: saved.token || file.token || (C.publish && C.publish.token) || ''
+    };
+  }
+  OS.admin.pubCfg = pubCfg;
+
+  /* یک تابعِ واحد برای انتشار: همهٔ دکمه‌های انتشار همین را صدا می‌زنند */
+  function publishNow() {
+    var c = pubCfg();
+    if (!c.repo || !/^[\w.-]+\/[\w.-]+$/.test(c.repo)) return Promise.reject(new Error('نامِ مخزن پیدا نشد.'));
+    if (!c.token) return Promise.reject(new Error('توکن ذخیره نشده است.'));
+    return buildPublished().then(function (out) { return ghPublish(c.repo, c.branch, c.token, out); });
+  }
+  OS.admin.publishNow = publishNow;
+
   function publishDialog() {
-    var size = 0;
-    var gh = OS.safeGet(C.storage.github, { repo: '', branch: 'main', path: 'data/edits.json', token: '' });
-    var repo = el('input', { class: 'input', placeholder: 'owner/repo (مثلاً amirabbas/osulyar)', value: gh.repo || '' });
-    var branch = el('input', { class: 'input', placeholder: 'main', value: gh.branch || 'main' });
-    var token = el('input', { class: 'input', type: 'password', placeholder: 'توکنِ گیت‌هاب (اختیاری)', value: gh.token || '' });
+    var c = pubCfg();
+    var busy = false;
     var status = el('p', { class: 'small muted' });
+    var token = el('input', { class: 'input', type: 'password', placeholder: 'توکنِ گیت‌هاب (یک‌بار)', value: c.token || '' });
+    var tokRow = el('div', { class: 'form-row', hidden: !!c.token }, [el('label', { text: 'توکن' }), token]);
+    var repoLine = el('p', { class: 'small muted', text: c.repo ? 'مقصد: ' + c.repo + ' · شاخهٔ ' + c.branch : 'مقصد: نامشخص (نامِ مخزن پیدا نشد)' });
 
     var body = el('div', {}, [
-      el('p', { class: 'small', text: 'برای دیدنِ ویرایش‌ها روی سایتِ منتشرشده، فایلِ داده باید در مخزن به‌روز شود. دو راه دارید:' }),
-      el('ol', { class: 'steps' }, [
-        el('li', { text: 'راهِ ساده: فایل را دانلود کنید و در مخزن، در مسیر data/edits.json جای‌گذاری کنید.' }),
-        el('li', { text: 'راهِ سریع: با توکنِ گیت‌هاب، همین‌جا دکمهٔ انتشار را بزنید.' })
-      ]),
-      el('p', { class: 'small muted', text: 'حجمِ فایل پس از ساخت نمایش داده می‌شود.' }),
-      el('div', { class: 'form-row' }, [el('label', { text: 'مخزن' }), repo]),
-      el('div', { class: 'form-row' }, [el('label', { text: 'شاخه' }), branch]),
-      el('div', { class: 'form-row' }, [el('label', { text: 'توکن (فقط در این مرورگر ذخیره می‌شود)' }), token]),
-      el('p', { class: 'small muted', text: 'توکن را «fine-grained» بسازید و فقط دسترسیِ Contents: Read and write همین مخزن را بدهید؛ بعد از انتشار می‌توانید پاکش کنید.' }),
+      el('p', { class: 'small', text: 'همهٔ تغییرها — نکته‌ها، متن‌ها، ادعیه و سؤال‌های اضافه‌شده — با یک کلیک در مخزن منتشر می‌شوند.' }),
+      repoLine,
+      tokRow,
+      el('p', { class: 'small muted', text: 'توکن فقط در همین مرورگر می‌ماند؛ یک‌بار که ذخیره شود، دفعهٔ بعد فقط یک کلیک لازم است. برای بی‌نیازشدن از این مرحله، همان توکن را در فایلِ data/publish.json بگذارید.' }),
       status
     ]);
+
     OS.dialog({
-      title: 'انتشارِ ویرایش‌ها',
+      title: 'انتشارِ یک‌کلیکی',
       body: body,
       actions: [
         { label: 'بستن', kind: 'btn-ghost' },
-        {
-          label: 'پاک‌کردنِ توکن', kind: 'btn-ghost', keepOpen: true, onClick: function () {
-            OS.safeSet(C.storage.github, { repo: repo.value.trim(), branch: branch.value.trim() || 'main', path: 'data/edits.json', token: '' });
-            token.value = '';
-            status.textContent = 'توکن از این مرورگر پاک شد.';
-            OS.toast('توکن پاک شد.', 'ok');
-          }
-        },
-        {
-          label: 'دانلودِ data/edits.json', kind: 'btn-primary', keepOpen: true, onClick: function () {
+        { label: 'پاک‌کردنِ توکن', kind: 'btn-ghost', keepOpen: true, onClick: function () {
+            var s = OS.safeGet(C.storage.github, {}); s.token = ''; OS.safeSet(C.storage.github, s);
+            token.value = ''; tokRow.hidden = false;
+            status.textContent = 'توکن پاک شد.'; OS.toast('توکن پاک شد.', 'ok');
+          } },
+        { label: '🚀 انتشار', kind: 'btn-primary', keepOpen: true, onClick: function () {
+            if (busy) return false;
+            var t = (token.value || '').trim();
+            if (t) { var s = OS.safeGet(C.storage.github, {}); s.repo = c.repo || s.repo || ''; s.branch = c.branch || 'main'; s.token = t; OS.safeSet(C.storage.github, s); }
+            busy = true; status.textContent = 'در حال انتشار…';
+            publishNow().then(function () {
+              busy = false;
+              status.textContent = 'منتشر شد ✅ — حدودِ یک دقیقه بعد نسخهٔ تازه در سایت دیده می‌شود.';
+              OS.toast('در گیت‌هاب منتشر شد.', 'ok', 6000);
+            }).catch(function (e) {
+              busy = false;
+              status.textContent = 'انتشار ناموفق: ' + (e && e.message ? e.message : 'خطای نامشخص');
+              if (!(e && e.message === 'توکن ذخیره نشده است.')) tokRow.hidden = false;
+            });
+            return false;
+          } },
+        { label: 'دانلود نسخهٔ پشتیبان', kind: 'btn-ghost', keepOpen: true, onClick: function () {
             status.textContent = 'در حال ساخت فایل…';
             buildPublished().then(function (out) {
               OS.download('edits.json', JSON.stringify(out, null, 1), 'application/json');
-              status.textContent = 'فایل ساخته شد؛ آن را در مخزن به‌جای data/edits.json بگذارید.';
-              OS.toast('فایل ساخته شد.', 'ok', 5000);
-            });
-          }
-        },
-        {
-          label: 'انتشار در گیت‌هاب', kind: 'btn', keepOpen: true, onClick: function () {
-            var r = repo.value.trim(), b = branch.value.trim() || 'main', t = token.value.trim();
-            if (!/^[\w.-]+\/[\w.-]+$/.test(r) || !t) { status.textContent = 'نامِ مخزن یا توکن درست نیست.'; return false; }
-            OS.safeSet(C.storage.github, { repo: r, branch: b, path: 'data/edits.json', token: t });
-            status.textContent = 'در حال انتشار…';
-            buildPublished().then(function (out) { return ghPublish(r, b, t, out); }).then(function () {
-              status.textContent = 'منتشر شد. چند ثانیه بعد نسخهٔ تازه در سایت دیده می‌شود.';
-              OS.toast('در گیت‌هاب منتشر شد.', 'ok');
-            }).catch(function (e) {
-              status.textContent = 'انتشار ناموفق: ' + (e && e.message ? e.message : 'خطای نامشخص');
+              status.textContent = 'فایل ساخته شد.';
             });
             return false;
-          }
-        }
+          } }
       ]
     });
   }
@@ -509,7 +528,7 @@
       });
     });
     return Promise.all(jobs).then(function () {
-      return { schema: 'osolyaar-published/1', publishedAt: new Date().toISOString(), pages: pages };
+      return { schema: 'osolyaar-published/1', publishedAt: new Date().toISOString(), pages: pages, questions: OS.edits.questions || {} };
     });
   }
 

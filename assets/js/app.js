@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'page', 'summary', 'library', 'search', 'admin'];
 
   function showView(name) {
     VIEWS.forEach(function (v) {
@@ -66,6 +66,13 @@
     if (seg[0] === 'welcome') {
       showView('welcome'); OS.views.welcome();
       document.title = 'اصولیار | خوش آمدید';
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (seg[0] === 'questions') {
+      var qv = /(?:^|&)v=2(?:&|$)/.test(query) ? 2 : 1;
+      showView('questions'); OS.views.questions({ vol: qv });
+      document.title = 'اصولیار | نمونه سؤالات جلد ' + (qv === 1 ? 'اول' : 'دوم');
       window.scrollTo({ top: 0 });
       return;
     }
@@ -221,12 +228,18 @@
       OS.toast('نشستِ ویرایش در تبِ دیگری باز شد؛ این تب از حالتِ ویرایش خارج شد.', 'err', 6000);
       route();
     });
+    /* تنظیماتِ انتشار (یک‌کلیکی) — اگر فایل باشد، مخزن/توکن از آن خوانده می‌شود */
+    fetch(C.dataRoot + 'publish.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.repo) OS.publishCfg = j; })
+      .catch(function () {});
     /* نسخهٔ منتشرشدهٔ ویرایش‌ها (اگر در مخزن باشد) */
     fetch(C.dataRoot + 'edits.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (j && j.pages && typeof j.pages === 'object') {
           OS.publishedEdits = j;
+          if (!OS.publishedEdits.questions) OS.publishedEdits.questions = {};
         }
       })
       .catch(function () { /* نبودِ فایل اشکال ندارد */ })
