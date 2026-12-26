@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.5.0',
+  version: '1.6.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -47,6 +47,8 @@ OS.config = {
     { id: 'kholase',  title: 'خلاصهٔ کامل', short: 'خلاصه' },
     { id: 'translation', title: 'ترجمه', short: 'ترجمه' },
     { id: 'terms',    title: 'لغات و اصطلاحات کلیدی', short: 'اصطلاحات' },
-    { id: 'chart',    title: 'نمودار', short: 'نمودار' }
+    { id: 'chart',    title: 'نمودار', short: 'نمودار' },
+    { id: 'mujaz',    title: 'این مبحث در الموجز و المبسوط', short: 'الموجز' },
+    { id: 'kharej',   title: 'این مبحث در درسِ خارج (المحصول)', short: 'المحصول' }
   ]
 };

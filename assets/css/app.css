@@ -745,3 +745,55 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
   .topbar .tools > *{flex:0 0 auto}
   .topbar{gap:.3rem}
 }
+
+/* ======================= پیوندِ کتاب‌ها در صفحهٔ کتاب ======================= */
+.xref-body .xref-card{background:var(--surface,#fff);border:1px solid var(--line,#e6e6e6);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0}
+.xref-head{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start;flex-wrap:wrap}
+.xref-title{font-family:'IRANLotusc','Vazirmatn',serif;font-size:1rem;line-height:1.9;margin-top:.15rem}
+.xref-fa{line-height:2;margin:.55rem 0}
+.xref-links{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}
+
+/* ======================= مطالعهٔ پیوسته ======================= */
+.read-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0 .3rem;position:sticky;top:.2rem;z-index:5;
+  background:color-mix(in srgb,var(--bg,#fff) 94%,transparent);backdrop-filter:blur(6px);padding:.45rem .2rem;border-radius:12px}
+.read-src{display:flex;gap:.35rem;flex-wrap:wrap}
+.read-status{margin:.1rem 0 .8rem}
+.read-feed{max-width:74ch;margin:0 auto}
+.read-page{padding:.9rem 0 1.2rem;border-bottom:1px solid var(--line,#eee)}
+.read-page-head{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.5rem}
+.read-sec{font-weight:700;color:var(--accent,#134e4a);font-size:1.02rem;line-height:1.9}
+.read-page-no{font-size:.8rem;color:var(--muted,#777);display:flex;gap:.6rem;align-items:center}
+.read-page-no a{color:var(--accent,#134e4a);text-decoration:none}
+.read-cont p{line-height:2.05;text-align:justify}
+.read-sentinel{height:1px}
+.read-more{display:flex;justify-content:center;margin:1rem 0 2rem}
+@media (max-width:560px){ .read-bar{position:static} }
+@media print{ .read-bar,.read-more,.read-page-no{display:none!important} .read-page{break-inside:avoid} }
+
+/* ======================= هدیه به امام زمان (عج) — خوش‌آمد ======================= */
+.imam-gift{
+  margin:1.2rem 0 1.4rem;padding:1.15rem 1.25rem;border-radius:16px;
+  background:linear-gradient(160deg,rgba(19,78,74,.10),rgba(19,78,74,.03));
+  border:1px solid rgba(19,78,74,.22);
+}
+.imam-gift .kicker{font-size:.78rem;letter-spacing:.02em;color:var(--accent,#134e4a);font-weight:700;margin-bottom:.3rem}
+.imam-gift h2{margin:.1rem 0 .6rem;font-size:1.12rem;line-height:1.9}
+.imam-gift p{margin:.45rem 0;line-height:2.05}
+.imam-gift .gift-ar{
+  font-family:'IRANLotusc','Vazirmatn',serif;font-size:1.02rem;line-height:2.15;
+  background:rgba(255,255,255,.62);border:1px dashed rgba(19,78,74,.28);
+  border-radius:12px;padding:.7rem .9rem;margin:.7rem 0;
+}
+.imam-gift .gift-note{
+  font-weight:600;color:#2f6d55;background:rgba(255,255,255,.5);
+  border-radius:10px;padding:.55rem .8rem;
+}
+.imam-gift .gift-act{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.9rem}
+.imam-gift .gift-thanks{margin:0;color:#2f6d55;font-weight:600}
+[data-theme="night"] .imam-gift{background:linear-gradient(160deg,rgba(45,140,120,.16),rgba(30,36,42,.35));border-color:#3a4f4a}
+[data-theme="night"] .imam-gift .gift-ar{background:rgba(255,255,255,.06);color:#e7ecea;border-color:#3f5b55}
+[data-theme="night"] .imam-gift .gift-note{background:rgba(255,255,255,.07);color:#9fd8c4}
+@media (max-width:560px){
+  .imam-gift{padding:.9rem .95rem;border-radius:14px}
+  .imam-gift .gift-ar{font-size:.96rem;line-height:2.05;padding:.6rem .7rem}
+}

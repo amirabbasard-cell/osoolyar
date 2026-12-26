@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'page', 'summary', 'library', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'library', 'search', 'admin'];
 
   function showView(name) {
     document.body.setAttribute('data-view', name);
@@ -63,6 +63,15 @@
     if (seg[0] === 'welcome') {
       showView('welcome'); OS.views.welcome();
       document.title = 'اصولیار | خوش آمدید';
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (seg[0] === 'read') {
+      var rv = /(?:^|&)v=2(?:&|$)/.test(query) ? 2 : 1;
+      var rsrc = (query.match(/(?:^|&)src=(translation|sharh|kholase|arabic)/) || [])[1] || 'translation';
+      var rp = parseInt((query.match(/(?:^|&)page=(\d+)/) || [])[1], 10) || 0;
+      showView('read'); OS.views.read({ vol: rv, src: rsrc, page: rp || null });
+      document.title = 'اصولیار | مطالعهٔ پیوسته';
       window.scrollTo({ top: 0 });
       return;
     }
