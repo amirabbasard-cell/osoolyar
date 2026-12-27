@@ -263,7 +263,7 @@
     /* تا وقتی صفحه پر نشده، ادامه بده */
     function maybeFill() {
       if (state.done || state.loading) return;
-      var needMore = document.documentElement.scrollHeight < window.innerHeight * 1.6;
+      var needMore = document.documentElement.scrollHeight < window.innerHeight * (state.src === 'dual' ? 3.4 : 1.6);
       if (needMore) loadNext();
     }
 
@@ -272,7 +272,7 @@
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) loadNext(); });
-      }, { rootMargin: '900px' });
+      }, { rootMargin: '1800px' });
       io.observe(sentinel);
     } else {
       window.addEventListener('scroll', function () {
