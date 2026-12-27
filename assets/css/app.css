@@ -931,3 +931,8 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
 .toc-kids>summary::-webkit-details-marker{display:none}
 .toc-kids>summary::before{content:"▾";font-size:.8rem}
 .toc-kids:not([open])>summary::before{content:"▸"}
+
+/* یادداشتِ هم‌ترازی در تب‌های متنی */
+.callout{background:#f4f7fb;border-inline-start:4px solid #4a6fa5;border-radius:10px;padding:.55rem .8rem;margin:0 0 .9rem;line-height:1.9}
+.callout a{color:#2f5d9a;text-decoration:underline}
+@media (prefers-color-scheme: dark){.callout{background:#1d2430;border-inline-start-color:#7fa6d9}.callout a{color:#9cc2f0}}

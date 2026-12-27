@@ -26,6 +26,7 @@
   OS.renderParagraphs = function (container, paras, opts) {
     opts = opts || {};
     OS.clear(container);
+    if (opts.prepend) container.appendChild(opts.prepend);
     if (!paras || !paras.length) {
       container.appendChild(el('div', { class: 'empty' }, [
         el('b', { text: opts.emptyTitle || 'در این صفحه متنی از این بخش ثبت نشده است' }),
@@ -827,7 +828,25 @@
     ];
     withHead(conf.title, tools);
     body.className = 'reading';
+    var alignNote = el('div', { class: 'callout small' }, [
+      el('b', { text: 'هم‌تراز با متنِ عربیِ صفحهٔ ' + fa(page) + ': ' }),
+      el('span', { text: tabId === 'kholase'
+        ? 'بخشی از خلاصهٔ فصلِ «' + (sec.title || '') + '» که به محتوای همین صفحه مربوط است. '
+        : (tabId === 'sharh' ? 'شرحِ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ' : 'ترجمهٔ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ') }),
+      el('a', { href: '#/p/' + vol + '/' + page + '/dual', text: 'دیدنِ رو‌به‌رو با متنِ عربی' })
+    ]);
+    if (tabId === 'kholase' && (!paras || !paras.length)) {
+      body.appendChild(alignNote);
+      if (true) {
+        body.appendChild(el('div', { class: 'empty' }, [
+          el('b', { text: 'خلاصهٔ این صفحه جداگانه نوشته نشده است' }),
+          el('span', { text: 'خلاصه در این کتاب فصل‌به‌فصل نوشته شده؛ همین صفحه در خلاصهٔ فصلِ «' + (sec.title || '') + '» آمده است.' })
+        ]));
+        return;
+      }
+    }
     OS.renderParagraphs(body, paras, {
+      prepend: alignNote,
       emptyTitle: 'برای این صفحه متنی از این بخش نمانده است',
       emptyNote: 'دکمهٔ «کلِ بخش» را بزنید تا متنِ کاملِ بخش را ببینید.'
     });
