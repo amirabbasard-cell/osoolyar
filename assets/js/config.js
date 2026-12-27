@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.12.0',
+  version: '1.13.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -39,6 +39,7 @@ OS.config = {
   maxAttempts: 5,
   lockSeconds: 90,
   tabs: [
+    { id: 'dual',     title: 'متنِ عربی و ترجمهٔ همان صفحه', short: 'متن + ترجمه' },
     { id: 'arabic',   title: 'متن کامل (عربی)', short: 'متن عربی' },
     { id: 'pdf',      title: 'صفحه در PDF اصل', short: 'PDF اصل' },
     { id: 'pdfsharh', title: 'صفحه در PDF شرح', short: 'PDF شرح' },

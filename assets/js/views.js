@@ -128,7 +128,7 @@
     var vol2 = el('div', { class: 'card' }, []);
     var v2panel = el('div', { class: 'panel' });
     v2panel.appendChild(el('div', { class: 'panel-head' }, [
-      el('h3', { text: 'فهرستِ مباحث — ۵۴ بخش در دو جلد' }),
+      el('h3', { text: 'فهرستِ کتاب — مقصدها و فصل‌ها' }),
       el('a', { class: 'btn btn-sm', href: '#/summary', text: 'خلاصهٔ کامل' })
     ]));
     var cols = el('div', { class: 'toc2' });
@@ -137,16 +137,18 @@
     root.appendChild(el('div', { style: 'height:.8rem' }));
     root.appendChild(vol2);
 
-    OS.data.toc().then(function (toc) {
+    OS.data.tocTree().then(function (tree) {
       [1, 2].forEach(function (v) {
         var col = el('div', { class: 'toc2-col' }, [
-          el('h4', { text: 'جلد ' + fa(v) + ' · تا صفحهٔ ' + fa(v === 1 ? 246 : 250) })
+          el('h4', { text: 'جلد ' + fa(v) + ' · فهرستِ کتاب تا صفحهٔ ' + fa(v === 1 ? 246 : 250) })
         ]);
-        toc.filter(function (s) { return s.vol === v; }).forEach(function (s) {
-          col.appendChild(el('a', { class: 'toc2-item', href: '#/p/' + v + '/' + s.start }, [
+        tree.filter(function (t) { return t.vol === v && t.level === 1; }).forEach(function (s) {
+          var a = el('a', { class: 'toc2-item', href: '#/p/' + v + '/' + s.page + '/dual' }, [
             el('b', { text: s.title }),
-            el('span', { text: 'ص ' + fa(s.start) + '–' + fa(s.end) })
-          ]));
+            el('span', { text: 'ص ' + fa(s.page) })
+          ]);
+          a.addEventListener('click', function (e) { e.preventDefault(); OS.openChapter(v, s.page); });
+          col.appendChild(a);
         });
         cols.appendChild(col);
       });
@@ -502,8 +504,9 @@
     var root = OS.clear($('#view-page'));
     root.hidden = false;
     var tabs = C.tabs;
-    tabId = tabId || 'translation';
-    if (tabs.every(function (t) { return t.id !== tabId; })) tabId = 'translation';
+    tabId = tabId || OS.settings.pageTab || 'dual';
+    if (tabs.every(function (t) { return t.id !== tabId; })) tabId = 'dual';
+    if (tabs.every(function (t) { return t.id !== tabId; })) tabId = tabs[0].id;
 
     root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاری…' })]));
 
@@ -648,6 +651,42 @@
       var arParas = arToParas(arText);
       OS.renderParagraphs(body, arParas, { emptyTitle: 'متنِ عربیِ این صفحه استخراج نشده است' });
       body.appendChild(el('p', { class: 'small muted', text: 'این متن به‌صورتِ خودکار از PDF استخراج شده است؛ برای اطمینانِ کامل، تبِ «صفحه در PDF اصل» را ببینید.' }));
+      return;
+    }
+
+    if (tabId === 'dual') {
+      var arText = ed.ar != null ? String(ed.ar) : (pg.ar || '');
+      var trParas = (ed.tr != null && Array.isArray(ed.tr)) ? ed.tr : (pg.tr || []);
+      withHead('صفحهٔ ' + fa(page) + ' — متنِ عربی و ترجمهٔ همان صفحه', [
+        btn('نمایشِ اسکرولی', 'btn-sm btn-ghost', function () { OS.setReadMode('scroll'); location.hash = '#/read?v=' + vol + '&page=' + page + '&src=dual'; }),
+        linkBtn(C.eshia.base + '/' + vol + '/' + page, 'متن در فقاهت', 'btn-sm'),
+        OS.isEditing() ? btn('✎ ویرایشِ ترجمه', 'btn-sm btn-primary', function () { OS._openEditor = 'tr'; OS.rerender(); }) : null
+      ]);
+      if (OS.isEditing() && OS._openEditor === 'tr') {
+        inlineEditor(panel, body, vol, page, 'tr', 'ترجمهٔ فارسی', trParas.join('\n\n'), ed.tr != null, { rows: 16 });
+        return;
+      }
+      var dual = el('div', { class: 'dual' });
+      var colAr = el('div', { class: 'dual-col dual-ar' }, [
+        el('div', { class: 'dual-head', text: 'متنِ عربیِ صفحهٔ ' + fa(page) }),
+        el('div', { class: 'dual-body reading arabic-text', dir: 'rtl' })
+      ]);
+      var colTr = el('div', { class: 'dual-col dual-tr' }, [
+        el('div', { class: 'dual-head', text: 'ترجمهٔ فارسیِ همین صفحه' }),
+        el('div', { class: 'dual-body reading', dir: 'rtl' })
+      ]);
+      OS.renderParagraphs(colAr.lastChild, arToParas(arText), { emptyTitle: 'متنِ عربیِ این صفحه استخراج نشده است' });
+      if (trParas.length) OS.renderParagraphs(colTr.lastChild, trParas);
+      else colTr.lastChild.appendChild(el('p', { class: 'small muted', text: 'برای این صفحه ترجمه‌ای ثبت نشده است.' }));
+      dual.appendChild(colAr);
+      dual.appendChild(colTr);
+      body.appendChild(dual);
+      var nav = el('div', { class: 'panel-tools', style: 'margin-top:.9rem;justify-content:space-between' }, [
+        btn('→ صفحهٔ قبل', 'btn-sm', function () { go(vol, page - 1); }),
+        el('span', { class: 'small muted', text: 'ترجمه با همین صفحه هم‌تراز شده است.' }),
+        btn('صفحهٔ بعد ←', 'btn-sm btn-primary', function () { go(vol, page + 1); })
+      ]);
+      body.appendChild(nav);
       return;
     }
 
@@ -1191,27 +1230,71 @@
   OS.renderToc = function () {
     var body = OS.clear($('#toc-body'));
     body.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاری…' })]));
-    OS.data.toc().then(function (toc) {
+    OS.data.tocTree().then(function (tree) {
       OS.clear(body);
+      var modeBar = el('div', { class: 'mode-bar' }, [
+        el('span', { class: 'small muted', text: 'شیوهٔ خواندن:' }),
+        modeChip('page', 'صفحه‌ای'),
+        modeChip('scroll', 'اسکرولی')
+      ]);
+      body.appendChild(modeBar);
       [1, 2].forEach(function (v) {
-        var list = toc.filter(function (t) { return t.vol === v; });
+        var list = tree.filter(function (t) { return t.vol === v && t.level === 1; });
         var det = el('details', { class: 'toc-vol', open: v === (OS.settings.volume || 1) });
-        det.appendChild(el('summary', {}, [el('span', { text: 'جلد ' + fa(v) }), el('span', { class: 'small muted', text: fa(list.length) + ' بخش' })]));
+        det.appendChild(el('summary', {}, [el('span', { text: 'جلد ' + fa(v) }), el('span', { class: 'small muted', text: fa(tree.filter(function (t) { return t.vol === v; }).length) + ' عنوان' })]));
         var ul = el('ul', { class: 'toc-list' });
         list.forEach(function (s) {
-          var li = el('li', { class: 'toc-item' });
-          var a = el('a', { href: '#/p/' + s.vol + '/' + s.start, 'data-sec': s.id }, [
-            el('span', { text: s.title }),
-            el('span', { class: 'p', text: 'ص ' + fa(s.start) })
-          ]);
-          li.appendChild(a);
-          ul.appendChild(li);
+          ul.appendChild(tocNode(tree, s, 1));
         });
         det.appendChild(ul);
         body.appendChild(det);
       });
-    });
+    }).catch(function () { OS.clear(body); body.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'فهرست بارگذاری نشد.' })])); });
   };
+
+  function modeChip(mode, label) {
+    var b = el('button', {
+      type: 'button', class: 'chip mode-chip', text: label,
+      'data-mode': mode,
+      'aria-pressed': String(OS.settings.readMode === mode) ? 'true' : 'false'
+    });
+    b.addEventListener('click', function () {
+      OS.setReadMode(mode);
+      OS.toast('شیوهٔ خواندن: ' + label, 'ok', 1400);
+    });
+    return b;
+  }
+  OS.modeChip = modeChip;
+
+  function tocNode(tree, node, depth) {
+    var kids = tree.filter(function (t) { return t.parent === node.id; });
+    var li = el('li', { class: 'toc-item toc-l' + depth });
+    var a = el('a', {
+      href: '#/p/' + node.vol + '/' + node.page + '/dual',
+      'data-sec': node.sec, 'data-page': node.page
+    }, [
+      el('span', { text: node.title }),
+      el('span', { class: 'p', text: 'ص ' + fa(node.page) })
+    ]);
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      OS.openChapter(node.vol, node.page);
+    });
+    if (kids.length) {
+      var wrap = el('div', { class: 'toc-branch' });
+      wrap.appendChild(a);
+      var det = el('details', { class: 'toc-kids' });
+      det.appendChild(el('summary', { 'aria-label': 'زیرعنوان‌ها' }));
+      var ul = el('ul', { class: 'toc-list' });
+      kids.forEach(function (k) { ul.appendChild(tocNode(tree, k, depth + 1)); });
+      det.appendChild(ul);
+      wrap.appendChild(det);
+      li.appendChild(wrap);
+    } else {
+      li.appendChild(a);
+    }
+    return li;
+  }
   function markTocActive(secId) {
     OS.$$('#toc-body a[data-sec]').forEach(function (a) {
       if (a.getAttribute('data-sec') === secId) a.classList.add('active');

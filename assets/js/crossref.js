@@ -124,6 +124,7 @@
 
   /* ======================= مطالعهٔ پیوسته ======================= */
   var SOURCES = [
+    { id: 'dual', label: 'متن + ترجمه', field: null },
     { id: 'translation', label: 'ترجمه', field: 'tr' },
     { id: 'sharh', label: 'شرح', field: 'sh' },
     { id: 'kholase', label: 'خلاصه', field: 'kh' },
@@ -136,8 +137,8 @@
     var root = OS.clear($('#view-read'));
     root.hidden = false;
     var vol = +(opts.vol || OS.settings.volume || 1);
-    var src = opts.src || OS.safeGet('osolyaar:readpos', {})[vol + ':' + 'src'] || 'translation';
-    if (!SOURCES.some(function (s) { return s.id === src; })) src = 'translation';
+    var src = opts.src || OS.safeGet('osolyaar:readpos', {})[vol + ':' + 'src'] || 'dual';
+    if (!SOURCES.some(function (s) { return s.id === src; })) src = 'dual';
     var startPage = +(opts.page || 1);
     var saved = OS.safeGet('osolyaar:readpos', {});
     if (!opts.page && saved['p' + vol]) startPage = saved['p' + vol];
@@ -148,9 +149,9 @@
 
     root.appendChild(el('div', { class: 'page-head' }, [
       el('div', {}, [
-        el('div', { class: 'kicker', text: 'مطالعهٔ پیوسته' }),
-        el('h2', { text: 'پشتِ‌سرِهم بخوان' }),
-        el('p', { class: 'small muted', text: 'یک منبع را انتخاب کن — ترجمه، شرح، خلاصه یا متنِ عربی — و از هر جا که هستی، صفحه‌ها پشتِ سرِ هم بیایند. هر صفحه یک عنوان دارد و با یک ضربه به صفحهٔ کاملِ خودش می‌روی.' })
+        el('div', { class: 'kicker', text: 'شیوهٔ اسکرولی' }),
+        el('h2', { text: 'پیوسته بخوان — متن و ترجمهٔ همان صفحه با هم' }),
+        el('p', { class: 'small muted', text: 'صفحه‌ها پشتِ سرِ هم می‌آیند؛ هر صفحه اول متنِ عربی و بی‌درنگ ترجمهٔ همان صفحه. با دکمهٔ «صفحه‌ای» می‌توانی شیوه را عوض کنی.' })
       ])
     ]));
 
@@ -170,7 +171,16 @@
       }));
     });
     bar.appendChild(srcBox); bar.appendChild(volBox);
-    bar.appendChild(el('a', { class: 'btn btn-sm btn-ghost', href: '#/p/' + vol + '/' + startPage, text: 'صفحهٔ کاملِ اینجا' }));
+    var modeBox = el('div', { class: 'read-src' });
+    modeBox.appendChild(el('button', {
+      type: 'button', class: 'chip mode-chip', 'data-mode': 'page', 'aria-pressed': 'false', text: 'صفحه‌ای',
+      onclick: function () { OS.setReadMode('page'); location.hash = '#/p/' + vol + '/' + state.page + '/dual'; }
+    }));
+    modeBox.appendChild(el('button', {
+      type: 'button', class: 'chip mode-chip chip-on', 'data-mode': 'scroll', 'aria-pressed': 'true', text: 'اسکرولی'
+    }));
+    bar.appendChild(modeBox);
+    bar.appendChild(el('a', { class: 'btn btn-sm btn-ghost', href: '#/p/' + vol + '/' + startPage + '/dual', text: 'صفحهٔ کاملِ اینجا' }));
     root.appendChild(bar);
 
     var status = el('p', { class: 'small muted read-status', text: '' });
@@ -188,10 +198,27 @@
         isNewSection && secTitle ? el('div', { class: 'read-sec', text: secTitle }) : null,
         el('div', { class: 'read-page-no' }, [
           el('span', { text: 'صفحهٔ ' + n(page) }),
-          el('a', { href: '#/p/' + vol2 + '/' + page + '/' + (state.src === 'arabic' ? 'arabic' : state.src), text: 'صفحهٔ کامل ←' })
+          el('a', { href: '#/p/' + vol2 + '/' + page + '/' + (state.src === 'arabic' ? 'arabic' : (state.src === 'dual' ? 'dual' : state.src)), text: 'صفحهٔ کامل ←' })
         ].filter(Boolean))
       ].filter(Boolean));
       b.appendChild(head);
+      if (state.src === 'dual' && pg) {
+        var d = el('div', { class: 'dual dual-inline' });
+        var ca = el('div', { class: 'dual-col dual-ar' }, [
+          el('div', { class: 'dual-head', text: 'متنِ عربی' }),
+          el('div', { class: 'dual-body reading arabic-text' })
+        ]);
+        var ct = el('div', { class: 'dual-col dual-tr' }, [
+          el('div', { class: 'dual-head', text: 'ترجمهٔ فارسی' }),
+          el('div', { class: 'dual-body reading' })
+        ]);
+        OS.renderParagraphs(ca.lastChild, OS.arToParas ? OS.arToParas(pg.ar || '') : [], { emptyTitle: 'متنِ عربی ندارد' });
+        if ((pg.tr || []).length) OS.renderParagraphs(ct.lastChild, pg.tr);
+        else ct.lastChild.appendChild(el('p', { class: 'small muted', text: 'برای این صفحه ترجمه‌ای ثبت نشده است.' }));
+        d.appendChild(ca); d.appendChild(ct);
+        b.appendChild(d);
+        return b;
+      }
       var content = el('div', { class: 'reading read-cont' });
       var raw = pg ? pg[field] : null;
       var paras;

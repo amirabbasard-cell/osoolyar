@@ -193,7 +193,7 @@
   };
 
   /* ---------------- بارگذاریِ داده ---------------- */
-  var cache = { index: null, toc: null, terms: null, kholase: null, chunks: {}, sections: {} };
+  var cache = { index: null, toc: null, tocTree: null, terms: null, kholase: null, chunks: {}, sections: {} };
 
   OS.data = {
     index: function () {
@@ -207,6 +207,23 @@
       if (cache.toc) return Promise.resolve(cache.toc);
       return fetch(C.dataRoot + 'toc.json').then(function (r) { return r.json(); })
         .then(function (j) { cache.toc = j; return j; });
+    },
+    /* فهرستِ مطابقِ کتاب (سطح‌بندی‌شده) */
+    tocTree: function () {
+      if (cache.tocTree) return Promise.resolve(cache.tocTree);
+      return fetch(C.dataRoot + 'toc2.json').then(function (r) {
+        if (!r.ok) throw new Error('toc2');
+        return r.json();
+      }).then(function (j) { cache.tocTree = j; return j; })
+        .catch(function () {
+          return fetch(C.dataRoot + 'toc.json').then(function (r) { return r.json(); })
+            .then(function (toc) {
+              var out = toc.map(function (s, i) {
+                return { id: 's' + i, vol: s.vol, page: s.start, level: 1, title: s.title, parent: null, sec: s.id };
+              });
+              cache.tocTree = out; return out;
+            });
+        });
     },
     terms: function () {
       if (cache.terms) return Promise.resolve(cache.terms);

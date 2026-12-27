@@ -68,7 +68,7 @@
     }
     if (seg[0] === 'read') {
       var rv = /(?:^|&)v=2(?:&|$)/.test(query) ? 2 : 1;
-      var rsrc = (query.match(/(?:^|&)src=(translation|sharh|kholase|arabic)/) || [])[1] || 'translation';
+      var rsrc = (query.match(/(?:^|&)src=(dual|translation|sharh|kholase|arabic)/) || [])[1] || 'dual';
       var rp = parseInt((query.match(/(?:^|&)page=(\d+)/) || [])[1], 10) || 0;
       showView('read'); OS.views.read({ vol: rv, src: rsrc, page: rp || null });
       document.title = 'اصولیار | مطالعهٔ پیوسته';
@@ -168,6 +168,52 @@
     $('#btn-appearance').setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) { try { p.scrollTop = 0; } catch (e) {} }
   }
+
+  /* ---------------- شیوهٔ خواندن: صفحه‌ای یا اسکرولی ---------------- */
+  OS.setReadMode = function (mode) {
+    OS.settings.readMode = mode;
+    OS.saveSettings();
+    OS.$$('.mode-chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === mode) ? 'true' : 'false');
+    });
+  };
+  OS.askReadMode = function (cb) {
+    var ov = document.createElement('div');
+    ov.className = 'mode-modal';
+    ov.innerHTML =
+      '<div class="mode-card" role="dialog" aria-modal="true" aria-label="شیوهٔ خواندن">' +
+      '<h3>چگونه بخوانیم؟</h3>' +
+      '<p class="small muted">یک شیوه را انتخاب کن؛ هر وقت خواستی از بالای صفحه عوضش کن.</p>' +
+      '<div class="mode-opts">' +
+      '<button type="button" class="mode-opt" data-mode="page"><b>📄 صفحه‌ای</b>' +
+      '<span>هر صفحه جدا؛ متنِ عربی و ترجمهٔ همان صفحه رو‌به‌رو و همراه.</span></button>' +
+      '<button type="button" class="mode-opt" data-mode="scroll"><b>📜 اسکرولی</b>' +
+      '<span>صفحه‌ها پشتِ سرِ هم می‌آیند و پیوسته پایین می‌روی.</span></button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-sm btn-ghost mode-cancel">بستن</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest('.mode-opt');
+      if (b) {
+        OS.setReadMode(b.dataset.mode);
+        close();
+        if (cb) cb(b.dataset.mode);
+        return;
+      }
+      if (e.target === ov || e.target.closest('.mode-cancel')) close();
+    });
+    var first = ov.querySelector('.mode-opt');
+    if (first) first.focus();
+  };
+  OS.openChapter = function (vol, page) {
+    page = Math.max(1, parseInt(page, 10) || 1);
+    var mode = OS.settings.readMode;
+    if (mode === 'page') { location.hash = '#/p/' + vol + '/' + page + '/dual'; return; }
+    if (mode === 'scroll') { location.hash = '#/read?v=' + vol + '&src=dual&page=' + page; return; }
+    OS.askReadMode(function (m) { OS.openChapter(vol, page); });
+  };
 
   /* ---------------- کشوی فهرست ---------------- */
   function openDrawer() {

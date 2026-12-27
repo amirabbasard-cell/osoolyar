@@ -881,3 +881,53 @@ mark{background:var(--accent-soft);color:var(--accent-strong);padding:0 .15em;bo
   .view{display:block!important}
   body{background:#fff!important}
 }
+
+/* ---------- متن و ترجمهٔ همان صفحه (رو‌به‌رو) ---------- */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;align-items:start}
+.dual-col{
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);
+  overflow:hidden;display:flex;flex-direction:column;min-width:0;
+}
+.dual-head{
+  padding:.45rem .7rem;font-size:.78rem;font-weight:700;color:var(--accent);
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.dual-body{padding:.7rem .8rem;max-height:64vh;overflow:auto;line-height:1.95;font-size:1rem}
+.dual-ar .dual-body{font-family:'Vazir',serif;direction:rtl;text-align:justify}
+.dual-tr .dual-body{text-align:justify}
+.dual-inline .dual-body{max-height:none;overflow:visible}
+@media (max-width:900px){
+  .dual{grid-template-columns:1fr}
+  .dual-body{max-height:52vh}
+  .dual-inline .dual-body{max-height:none}
+}
+
+/* ---------- انتخابِ شیوهٔ خواندن ---------- */
+.mode-bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;padding:.5rem .2rem .7rem;border-bottom:1px dashed var(--line);margin-bottom:.6rem}
+.mode-modal{position:fixed;inset:0;z-index:140;display:grid;place-items:center;background:rgba(8,12,20,.45);padding:1rem}
+.mode-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem;
+  max-width:34rem;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.32)
+}
+.mode-card h3{margin:0 0 .3rem}
+.mode-opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.9rem 0}
+@media (max-width:560px){.mode-opts{grid-template-columns:1fr}}
+.mode-opt{
+  text-align:start;display:grid;gap:.35rem;padding:.9rem;border-radius:14px;cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);
+}
+.mode-opt:hover,.mode-opt:focus-visible{border-color:var(--accent);background:var(--surface)}
+.mode-opt b{font-size:1rem;color:var(--accent)}
+.mode-opt span{font-size:.85rem;color:var(--text-soft);line-height:1.7}
+
+/* ---------- فهرستِ درختیِ کتاب ---------- */
+.toc-l2{padding-inline-start:.5rem}
+.toc-l3,.toc-l4{padding-inline-start:1rem}
+.toc-l2 a,.toc-l3 a,.toc-l4 a{font-size:.88rem;color:var(--text-soft)}
+.toc-branch{display:block}
+.toc-kids{margin:0}
+.toc-kids>summary{list-style:none;cursor:pointer;width:1.4rem;height:1.1rem;opacity:.6;
+  display:inline-block;position:relative;top:-1.55rem;float:inline-end}
+.toc-kids>summary::-webkit-details-marker{display:none}
+.toc-kids>summary::before{content:"▾";font-size:.8rem}
+.toc-kids:not([open])>summary::before{content:"▸"}
