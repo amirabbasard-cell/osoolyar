@@ -567,7 +567,7 @@
       tabs.forEach(function (t) {
         var count = '';
         if (t.id === 'notes' && ed.notes) count = fa(ed.notes.length);
-        if (t.id === 'translation') count = fa(wordCount(pg.tr));
+        if (t.id === 'translation') count = fa(wordCount((pg.authored && (pg.tr2 || []).length) ? pg.tr2 : pg.tr));
         if (t.id === 'sharh') count = fa(wordCount(pg.sh));
         if (t.id === 'kholase') count = fa(wordCount(pg.kh));
         if (t.id === 'terms') count = fa((pg.terms || []).length);
@@ -657,7 +657,7 @@
 
     if (tabId === 'dual') {
       var arText = ed.ar != null ? String(ed.ar) : (pg.ar || '');
-      var trParas = (ed.tr != null && Array.isArray(ed.tr)) ? ed.tr : (pg.tr || []);
+      var trParas = (ed.tr != null && Array.isArray(ed.tr)) ? ed.tr : ((pg.authored && (pg.tr2 || []).length) ? pg.tr2 : (pg.tr || []));
       withHead('صفحهٔ ' + fa(page) + ' — متنِ عربی و ترجمهٔ همان صفحه', [
         btn('نمایشِ اسکرولی', 'btn-sm btn-ghost', function () { OS.setReadMode('scroll'); location.hash = '#/read?v=' + vol + '&page=' + page + '&src=dual'; }),
         linkBtn(C.eshia.base + '/' + vol + '/' + page, 'متن در فقاهت', 'btn-sm'),
@@ -806,12 +806,14 @@
 
     /* تب‌های متنی: ترجمه / شرح / خلاصه */
     var conf = {
-      translation: { key: 'tr', title: 'ترجمهٔ فارسیِ این صفحه', over: ed.tr, props: ['translation'] },
-      sharh: { key: 'sh', title: 'شرحِ کاملِ این صفحه', over: ed.sh, props: ['sharh'] },
-      kholase: { key: 'kh', title: 'خلاصهٔ این صفحه', over: ed.kh, props: ['kholase'] }
+      translation: { key: 'tr', title: 'ترجمهٔ فارسیِ این صفحه', over: ed.tr, props: ['translation'], key2: 'tr2' },
+      sharh: { key: 'sh', title: 'شرحِ کاملِ این صفحه', over: ed.sh, props: ['sharh'], key2: 'sh2' },
+      kholase: { key: 'kh', title: 'خلاصهٔ این صفحه', over: ed.kh, props: ['kholase'], key2: 'kh2' }
     }[tabId];
+    var authored = !conf.over && pg.authored && (pg[conf.key2] || []).length;
 
-    var paras = conf.over ? String(conf.over).split('\n').filter(function (x) { return x.trim(); }) : pg[conf.key];
+    var paras = conf.over ? String(conf.over).split('\n').filter(function (x) { return x.trim(); })
+      : (authored ? pg[conf.key2] : pg[conf.key]);
 
     if (OS.isEditing() && OS._openEditor === conf.key) {
       withHead('ویرایشِ ' + conf.title, [badge('حالتِ ویرایش', 'badge-admin')]);
@@ -821,6 +823,7 @@
     }
 
     var tools = [
+      authored ? badge('نوشتهٔ همین صفحه', 'badge-admin') : null,
       btn('کپی', 'btn-sm', function () { copyText((paras || []).join('\n')); }),
       btn('کلِ بخش', 'btn-sm', function () { showFullSection(panel, tabId, sec, vol, page); }),
       conf.over ? badge('ویرایش‌شده توسط استاد', 'badge-admin') : null,
@@ -830,9 +833,13 @@
     body.className = 'reading';
     var alignNote = el('div', { class: 'callout small' }, [
       el('b', { text: 'هم‌تراز با متنِ عربیِ صفحهٔ ' + fa(page) + ': ' }),
-      el('span', { text: tabId === 'kholase'
-        ? 'بخشی از خلاصهٔ فصلِ «' + (sec.title || '') + '» که به محتوای همین صفحه مربوط است. '
-        : (tabId === 'sharh' ? 'شرحِ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ' : 'ترجمهٔ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ') }),
+      el('span', { text: authored
+        ? (tabId === 'translation' ? 'ترجمهٔ ساده و تحت‌اللفظیِ همین صفحه؛ از همان واژه‌ای آغاز می‌شود که متنِ عربی آغاز شده است. '
+          : tabId === 'sharh' ? 'شرحِ مبحث‌به‌مبحثِ همین صفحه؛ از همان مبحثی آغاز می‌شود که صفحه با آن آغاز شده است. '
+          : 'خلاصهٔ همین صفحه، از همان آغازِ صفحه تا پایانِ آن. ')
+        : (tabId === 'kholase'
+          ? 'بخشی از خلاصهٔ فصلِ «' + (sec.title || '') + '» که به محتوای همین صفحه مربوط است. '
+          : (tabId === 'sharh' ? 'شرحِ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ' : 'ترجمهٔ همین صفحه از متنِ عربیِ صفحهٔ ' + fa(page) + '. ')) }),
       el('a', { href: '#/p/' + vol + '/' + page + '/dual', text: 'دیدنِ رو‌به‌رو با متنِ عربی' })
     ]);
     if (tabId === 'kholase' && (!paras || !paras.length)) {

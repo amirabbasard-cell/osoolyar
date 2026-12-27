@@ -213,7 +213,8 @@
           el('div', { class: 'dual-body reading' })
         ]);
         OS.renderParagraphs(ca.lastChild, OS.arToParas ? OS.arToParas(pg.ar || '') : [], { emptyTitle: 'متنِ عربی ندارد' });
-        if ((pg.tr || []).length) OS.renderParagraphs(ct.lastChild, pg.tr);
+        var tseg = (pg.authored && (pg.tr2 || []).length) ? pg.tr2 : pg.tr;
+        if ((tseg || []).length) OS.renderParagraphs(ct.lastChild, tseg);
         else ct.lastChild.appendChild(el('p', { class: 'small muted', text: 'برای این صفحه ترجمه‌ای ثبت نشده است.' }));
         d.appendChild(ca); d.appendChild(ct);
         b.appendChild(d);
