@@ -323,12 +323,20 @@
         })
         .then(function (bits) { return bytesToHex(new Uint8Array(bits)); });
     },
+    /* چند حساب: ساختارِ تازه «users» است؛ ساختارِ قدیمیِ تک‌کاربره هم پشتیبانی می‌شود. */
+    users: function (cfg) {
+      if (cfg && cfg.users && cfg.users.length) return cfg.users;
+      if (cfg && cfg.user) return [{ user: cfg.user, key: 'hasanali', name: 'استاد حسنعلی تفتی',
+        salt: cfg.salt, iterations: cfg.iterations, hash: cfg.hash }];
+      return [];
+    },
     login: function (user, password) {
       return OS.auth.load().then(function (cfg) {
-        if (String(user) !== cfg.user) return Promise.reject(new Error('bad'));
-        return OS.auth.pbkdf2(password, cfg.salt, cfg.iterations).then(function (h) {
-          if (timingSafeEqual(h, cfg.hash)) {
-            OS.auth.startSession(user);
+        var one = OS.auth.users(cfg).filter(function (u) { return String(user) === u.user; })[0];
+        if (!one) return Promise.reject(new Error('bad'));
+        return OS.auth.pbkdf2(password, one.salt, one.iterations).then(function (h) {
+          if (timingSafeEqual(h, one.hash)) {
+            OS.auth.startSession(one.user, one.key || one.user, one.name || null);
             return true;
           }
           throw new Error('bad');
@@ -337,8 +345,8 @@
     },
     /* نشست فقط در حافظهٔ همین صفحه نگه داشته می‌شود (نه در localStorage/sessionStorage)؛
        پس با رفرش یا بستنِ صفحه، رمز دوباره لازم است و کسی نمی‌تواند نشست را جعل کند. */
-    startSession: function (user) {
-      mem = { user: user, at: Date.now() };
+    startSession: function (user, key, name) {
+      mem = { user: user, key: key || user, name: name || null, at: Date.now() };
       try { sessionStorage.removeItem(C.storage.session); } catch (e) {}
     },
     session: function () {
@@ -347,6 +355,12 @@
       return mem;
     },
     isLoggedIn: function () { return !!OS.auth.session(); },
+    /* کیست که وارد شده؟ برای جدا کردنِ نکاتِ هر استاد */
+    me: function () {
+      var s = OS.auth.session();
+      return s ? { key: s.key || s.user, name: s.name || '', user: s.user } : null;
+    },
+    myKey: function () { var m = OS.auth.me(); return m ? m.key : null; },
     touch: function () { if (mem) mem.at = Date.now(); },
     logout: function () {
       mem = null;

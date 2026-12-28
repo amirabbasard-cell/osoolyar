@@ -16,7 +16,7 @@
     var form = el('form', { class: 'login-card', novalidate: '' }, [
       el('div', { class: 'kicker', text: 'پنل استاد' }),
       el('h2', { text: 'ورودِ مدیرِ محتوا' }),
-      el('p', { class: 'small muted', text: 'این بخش مخصوصِ استاد درس است. نام کاربری و رمز را از مدیرِ سایت بگیرید. برای امنیت، با هر بار رفرش یا بستنِ صفحه باید دوباره رمز بزنید.' }),
+      el('p', { class: 'small muted', text: 'این بخش مخصوصِ استادانِ درس است: استاد علی‌اکبر دهقانی اشکذری و استاد حسنعلی تفتی. هر استاد با حسابِ خودش وارد می‌شود و نکاتش در تبِ خودش ذخیره می‌شود. برای امنیت، با هر بار رفرش یا بستنِ صفحه باید دوباره رمز بزنید.' }),
       el('div', { class: 'form-row' }, [el('label', { for: 'login-user', text: 'نام کاربری' }), user]),
       el('div', { class: 'form-row' }, [el('label', { for: 'login-pass', text: 'رمز عبور' }), pass]),
       msg, submit,
@@ -220,10 +220,13 @@
   /* ---------------- ویرایشگرِ نکات ---------------- */
   var blocks = [];
   OS.admin.notesEditor = renderNotesEditor;
-  function renderNotesEditor(host, vol, page, notes) {
+  function renderNotesEditor(host, vol, page, notes, authorKey) {
     blocks = JSON.parse(JSON.stringify(notes || []));
+    var me = OS.auth.me();
+    var author = authorKey || (me && me.key) || 'hasanali';
+    var authorName = author === 'dehghani' ? 'استاد علی‌اکبر دهقانی اشکذری' : 'استاد حسنعلی تفتی';
     OS.clear(host);
-    host.appendChild(el('p', { class: 'small muted', text: 'هر نکته می‌تواند متن، عکس، صوت یا ویدیو باشد. با دکمه‌های پایین اضافه کنید.' }));
+    host.appendChild(el('p', { class: 'small muted', text: 'نکاتِ ' + authorName + ' (جدا از نکاتِ استادِ دیگر). هر نکته می‌تواند متن، عکس، صوت یا ویدیو باشد.' }));
 
     var list = el('div', { class: 'blocks' });
     blocks.forEach(function (b, i) { list.appendChild(blockCard(b, i, list, vol, page)); });
@@ -233,10 +236,10 @@
     host.appendChild(list);
 
     var add = el('div', { style: 'display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem' }, [
-      btn('＋ متن', '', function () { blocks.push({ type: 'text', text: '', title: '' }); renderNotesEditor(host, vol, page, blocks); }),
-      btn('＋ عکس', '', function () { blocks.push({ type: 'image', title: '', mediaId: '' }); renderNotesEditor(host, vol, page, blocks); }),
-      btn('＋ صوت', '', function () { blocks.push({ type: 'audio', title: '', mediaId: '' }); renderNotesEditor(host, vol, page, blocks); }),
-      btn('＋ ویدیو', '', function () { blocks.push({ type: 'video', title: '', url: '', mediaId: '' }); renderNotesEditor(host, vol, page, blocks); })
+      btn('＋ متن', '', function () { blocks.push({ type: 'text', text: '', title: '', author: author }); renderNotesEditor(host, vol, page, blocks, author); }),
+      btn('＋ عکس', '', function () { blocks.push({ type: 'image', title: '', mediaId: '', author: author }); renderNotesEditor(host, vol, page, blocks, author); }),
+      btn('＋ صوت', '', function () { blocks.push({ type: 'audio', title: '', mediaId: '', author: author }); renderNotesEditor(host, vol, page, blocks, author); }),
+      btn('＋ ویدیو', '', function () { blocks.push({ type: 'video', title: '', url: '', mediaId: '', author: author }); renderNotesEditor(host, vol, page, blocks, author); })
     ]);
     host.appendChild(add);
 
@@ -244,8 +247,13 @@
       el('button', { class: 'btn btn-primary', type: 'button', text: '💾 ذخیرهٔ نکاتِ این صفحه' })
     ]);
     saveRow.firstChild.addEventListener('click', function () {
-      OS.setEdits(vol, page, { notes: collectNotes(host) });
-      OS.toast('نکاتِ صفحه ذخیره شد.', 'ok');
+      var mine = collectNotes(host);
+      mine.forEach(function (b) { b.author = author; });
+      /* نکاتِ استادِ دیگر دست‌نخورده می‌ماند */
+      var others = (OS.getEdits(vol, page).notes || [])
+        .filter(function (b) { return (b.author || 'hasanali') !== author; });
+      OS.setEdits(vol, page, { notes: others.concat(mine) });
+      OS.toast('نکاتِ ' + authorName + ' ذخیره شد.', 'ok');
     });
     host.appendChild(saveRow);
   }

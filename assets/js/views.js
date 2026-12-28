@@ -740,22 +740,28 @@
       return;
     }
 
-    if (tabId === 'notes') {
-      var editingNotes = OS.isEditing();
-      withHead('نکات تکمیلیِ استاد', [
-        editingNotes
-          ? badge('در حالِ ویرایش', 'badge-admin')
-          : (OS.auth.isLoggedIn()
-            ? btn('ویرایشِ نکات', 'btn-sm btn-primary', function () { OS.editMode = true; OS.views.page(vol, page, 'notes'); })
-            : el('span', { class: 'small muted', text: 'این بخش فقط از پنلِ استاد قابلِ ویرایش است.' }))
+    if (tabId === 'notes' || tabId === 'notesdeh') {
+      var who = tabId === 'notesdeh' ? 'dehghani' : 'hasanali';
+      var whoName = who === 'dehghani' ? 'استاد علی‌اکبر دهقانی اشکذری' : 'استاد حسنعلی تفتی';
+      var allNotes = ed.notes || [];
+      var mineOnly = allNotes.filter(function (b) { return (b.author || 'hasanali') === who; });
+      var me = OS.auth.me();
+      var canEdit = OS.isEditing() && me && me.key === who;
+      withHead('نکاتِ ' + whoName, [
+        canEdit ? badge('در حالِ ویرایش', 'badge-admin')
+          : (OS.isEditing() && me && me.key !== who
+            ? el('span', { class: 'small muted', text: 'این نکته‌ها را ' + whoName + ' می‌نویسد؛ شما نکاتِ خودتان را در تبِ خویش بنویسید.' })
+            : (OS.auth.isLoggedIn()
+              ? btn('ویرایشِ نکات', 'btn-sm btn-primary', function () { OS.editMode = true; OS.views.page(vol, page, tabId); })
+              : el('span', { class: 'small muted', text: 'این بخش فقط از پنلِ استاد قابلِ ویرایش است.' })))
       ]);
-      if (editingNotes && OS.admin && OS.admin.notesEditor) {
+      if (canEdit && OS.admin && OS.admin.notesEditor) {
         body.className = 'notes-edit-body';
-        OS.admin.notesEditor(body, vol, page, ed.notes || []);
+        OS.admin.notesEditor(body, vol, page, mineOnly, who);
         return;
       }
       body.className = 'notes-body';
-      renderNotes(body, vol, page, ed.notes || []);
+      renderNotes(body, vol, page, mineOnly);
       return;
     }
 
@@ -1010,7 +1016,7 @@
     if (!blocks.length) {
       container.appendChild(el('div', { class: 'empty' }, [
         el('b', { text: 'هنوز نکته‌ای برای این صفحه ثبت نشده است' }),
-        el('span', { text: 'استاد درس می‌تواند از پنلِ استاد، متن، عکس، صوت یا ویدیو اضافه کند.' })
+        el('span', { text: 'استاد می‌تواند از پنلِ استاد، متن، عکس، صوت یا ویدیو اضافه کند؛ نکاتِ هر استاد جدا نگه داشته می‌شود.' })
       ]));
       return;
     }

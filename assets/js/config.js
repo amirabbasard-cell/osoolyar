@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.16.1',
+  version: '1.17.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -43,7 +43,8 @@ OS.config = {
     { id: 'arabic',   title: 'متن کامل (عربی)', short: 'متن عربی' },
     { id: 'pdf',      title: 'صفحه در PDF اصل', short: 'PDF اصل' },
     { id: 'pdfsharh', title: 'صفحه در PDF شرح', short: 'PDF شرح' },
-    { id: 'notes',    title: 'نکات تکمیلی استاد', short: 'نکات استاد' },
+    { id: 'notes',    title: 'نکاتِ استاد حسنعلی تفتی', short: 'استاد حسنعلی' },
+    { id: 'notesdeh', title: 'نکاتِ استاد علی‌اکبر دهقانی اشکذری', short: 'استاد دهقانی' },
     { id: 'translation', title: 'ترجمه', short: 'ترجمه' },
     { id: 'terms',    title: 'لغات و اصطلاحات کلیدی', short: 'اصطلاحات' },
     { id: 'chart',    title: 'نمودار', short: 'نمودار' },
