@@ -16,7 +16,7 @@
     var form = el('form', { class: 'login-card', novalidate: '' }, [
       el('div', { class: 'kicker', text: 'پنل استاد' }),
       el('h2', { text: 'ورودِ مدیرِ محتوا' }),
-      el('p', { class: 'small muted', text: 'این بخش مخصوصِ استادانِ درس است: استاد علی‌اکبر دهقانی اشکذری و استاد حسنعلی تفتی. هر استاد با حسابِ خودش وارد می‌شود و نکاتش در تبِ خودش ذخیره می‌شود. برای امنیت، با هر بار رفرش یا بستنِ صفحه باید دوباره رمز بزنید.' }),
+      el('p', { class: 'small muted', text: 'این بخش مخصوصِ استادانِ درس است: استاد علی‌اکبر دهقانی اشکذری و استاد امیرحسین حسنعلی تفتی. هر استاد با حسابِ خودش وارد می‌شود و نکاتش در تبِ خودش ذخیره می‌شود. برای امنیت، با هر بار رفرش یا بستنِ صفحه باید دوباره رمز بزنید.' }),
       el('div', { class: 'form-row' }, [el('label', { for: 'login-user', text: 'نام کاربری' }), user]),
       el('div', { class: 'form-row' }, [el('label', { for: 'login-pass', text: 'رمز عبور' }), pass]),
       msg, submit,
@@ -224,7 +224,7 @@
     blocks = JSON.parse(JSON.stringify(notes || []));
     var me = OS.auth.me();
     var author = authorKey || (me && me.key) || 'hasanali';
-    var authorName = author === 'dehghani' ? 'استاد علی‌اکبر دهقانی اشکذری' : 'استاد حسنعلی تفتی';
+    var authorName = author === 'dehghani' ? 'استاد علی‌اکبر دهقانی اشکذری' : 'استاد امیرحسین حسنعلی تفتی';
     OS.clear(host);
     host.appendChild(el('p', { class: 'small muted', text: 'نکاتِ ' + authorName + ' (جدا از نکاتِ استادِ دیگر). هر نکته می‌تواند متن، عکس، صوت یا ویدیو باشد.' }));
 
