@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.16.0',
+  version: '1.16.1',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {

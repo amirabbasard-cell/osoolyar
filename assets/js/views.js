@@ -1079,8 +1079,14 @@
     root.hidden = false;
     root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاریِ فهرستِ مباحث…' })]));
 
-    Promise.all([OS.data.toc(), OS.data.tocTree ? OS.data.tocTree() : null]).then(function (res) {
-      var toc = res[0] || [];
+    Promise.all([OS.data.tocTree(), OS.data.toc()]).then(function (res) {
+      var tree = res[0] || [], flat = res[1] || [];
+      var titleById = {};
+      tree.forEach(function (n) { if (n && n.id) titleById[n.id] = n.title; });
+      /* درختِ فهرست (toc2) ساختارِ کتاب را دارد؛ اگر نبود، فهرستِ بخش‌ها */
+      var toc = (tree.length ? tree : flat.map(function (s) {
+        return { vol: s.vol, page: s.start, level: 1, title: s.title, start: s.start, end: s.end, sec: s.id };
+      }));
       OS.clear(root);
 
       var head = el('div', { class: 'page-head' }, [
@@ -1093,8 +1099,13 @@
       root.appendChild(head);
 
       [1, 2].forEach(function (vol) {
-        var items = toc.filter(function (t) { return t.vol === vol && t.start; })
-          .sort(function (a, b) { return a.start - b.start; });
+        var items = toc.filter(function (t) { return t.vol === vol && (t.start || t.page) && (t.level || 1) <= 2; })
+          .sort(function (a, b) { return (a.start || a.page) - (b.start || b.page); })
+          .map(function (t) { t = Object.assign({}, t); t.start = t.start || t.page; return t; });
+        items.forEach(function (t, i) {
+          var next = items[i + 1];
+          t.end = next ? Math.max(t.start, next.start - 1) : (vol === 1 ? 246 : 250);
+        });
         if (!items.length) return;
         var box = el('section', { class: 'card mab-card' }, [
           el('div', { class: 'panel-head' }, [
@@ -1106,6 +1117,8 @@
         items.forEach(function (t) {
           var row = el('div', { class: 'mab-row' }, [
             el('div', { class: 'mab-title' }, [
+              (t.level === 2 && t.parent && titleById[t.parent])
+                ? el('span', { class: 'small muted', text: titleById[t.parent] + ' ←' }) : null,
               el('b', { text: t.title || 'بدون عنوان' }),
               el('span', { class: 'small muted', text: 'ص ' + fa(t.start) + (t.end && t.end !== t.start ? '–' + fa(t.end) : '') })
             ]),
