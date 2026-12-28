@@ -1257,7 +1257,7 @@
     root.hidden = false;
     root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاریِ مبحث…' })]));
 
-    Promise.all([OS.data.tocTree(), OS.qbankLoad ? OS.qbankLoad(vol) : null]).then(function (res) {
+    Promise.all([OS.data.tocTree(), fetch(OS.config.dataRoot + 'questions/idx-v' + vol + '.json').then(function (r) { return r.ok ? r.json() : { topics: [] }; }).catch(function () { return { topics: [] }; })]).then(function (res) {
       var tree = res[0] || [], qs = res[1] || null;
       var items = tree.filter(function (t) { return t && t.vol === vol && (t.level || 1) <= 2 && (t.page || 0) <= start; })
         .sort(function (a, b) { return (a.page || 0) - (b.page || 0); });
@@ -1266,8 +1266,14 @@
       var next = tree.filter(function (t) { return t && t.vol === vol && (t.level || 1) <= 2 && (t.page || 0) > (node.page || 0); })
         .sort(function (a, b) { return (a.page || 0) - (b.page || 0); })[0];
       var a = node.page || start, b = (next ? next.page : (vol === 1 ? 246 : 250)) - 1;
-      var topic = (qs && (qs.topics || []).filter(function (t) { return t.id === node.sec; })[0])
+      var idxTopic = (qs && (qs.topics || []).filter(function (t) { return t.id === node.sec; })[0])
         || (qs && (qs.topics || []).filter(function (t) { return t.start <= a && a <= (t.end || t.start); })[0]) || null;
+      var topic = null;
+      var topicReady = idxTopic
+        ? fetch(OS.config.dataRoot + 'questions/t' + vol + '/' + encodeURIComponent(idxTopic.id) + '.json')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { topic = j; }).catch(function () {})
+        : Promise.resolve();
 
       OS.clear(root);
       root.appendChild(el('div', { class: 'page-head' }, [
@@ -1305,10 +1311,10 @@
       }
 
       /* ---- خلاصه و نکاتِ صفحه‌های این مبحث ---- */
-      OS.data.chunk(vol, a).then(function () {
+      (function () {
         var pages = [];
         for (var p = a; p <= b; p++) pages.push(p);
-        return Promise.all(pages.map(function (p) { return OS.data.page(vol, p, true); })).then(function (arr) {
+        return Promise.all(pages.map(function (p) { return OS.data.page(vol, p); })).then(function (arr) {
           arr = arr.filter(Boolean);
 
           if (!shFilled) {
@@ -1351,6 +1357,7 @@
           });
 
           /* ---- سؤالاتِ این مبحث ---- */
+          return topicReady.then(function () {
           var q = cardBlock('سؤالاتِ این مبحث', [
             el('a', { class: 'btn btn-sm btn-ghost', href: '#/questions?v=' + vol, text: 'همهٔ نمونه سؤالات' })
           ]);
@@ -1378,8 +1385,9 @@
               q.body.appendChild(box);
             });
           }
+          });
         });
-      });
+      })();
     });
   };
 
