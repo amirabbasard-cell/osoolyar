@@ -1308,7 +1308,7 @@
       OS.data.chunk(vol, a).then(function () {
         var pages = [];
         for (var p = a; p <= b; p++) pages.push(p);
-        return Promise.all(pages.map(function (p) { return OS.data.page(vol, p); })).then(function (arr) {
+        return Promise.all(pages.map(function (p) { return OS.data.page(vol, p, true); })).then(function (arr) {
           arr = arr.filter(Boolean);
 
           if (!shFilled) {

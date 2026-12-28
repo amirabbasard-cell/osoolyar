@@ -259,11 +259,28 @@
         return r.json();
       }).then(function (j) { cache.chunks[name] = j; return j; });
     },
-    page: function (vol, page) {
-      return OS.data.chunk(vol, page).then(function (arr) {
-        for (var i = 0; i < arr.length; i++) if (arr[i].p === page) return arr[i];
-        return null;
-      });
+    /* هر صفحه فایلِ سبکِ خودش را دارد (≈۷KB)؛ اگر نبود، از فایلِ ۲۵صفحه‌ای خوانده می‌شود.
+       برای خواندنِ پیوسته، bulk=true تا فایلِ دسته‌ای (۲۵ صفحه) یک‌بار بیاید. */
+    pageCache: {},
+    page: function (vol, page, bulk) {
+      var key = vol + '-' + page;
+      if (OS.data.pageCache[key]) return Promise.resolve(OS.data.pageCache[key]);
+      var finish = function (pg) { OS.data.pageCache[key] = pg; return pg; };
+      if (bulk) {
+        return OS.data.chunk(vol, page).then(function (arr) {
+          if (arr) arr.forEach(function (x) { OS.data.pageCache[vol + '-' + x.p] = x; });
+          return finish(OS.data.pageCache[key] || null);
+        });
+      }
+      return fetch(C.dataRoot + 'pages/v' + vol + '-' + ('00' + page).slice(-3) + '.json')
+        .then(function (r) { if (!r.ok) throw new Error('nopage'); return r.json(); })
+        .then(finish)
+        .catch(function () {
+          return OS.data.chunk(vol, page).then(function (arr) {
+            for (var i = 0; i < arr.length; i++) if (arr[i].p === page) return finish(arr[i]);
+            return null;
+          });
+        });
     },
     allChunks: function (onProgress) {
       return OS.data.index().then(function (idx) {

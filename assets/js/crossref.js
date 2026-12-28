@@ -244,7 +244,7 @@
       if (state.loading || state.done) return;
       state.loading = true;
       status.textContent = 'در حال بارگذاریِ صفحهٔ ' + n(state.page) + '…';
-      Promise.all([OS.data.toc(), OS.data.page(vol, state.page)]).then(function (res) {
+      Promise.all([OS.data.toc(), OS.data.page(vol, state.page, true)]).then(function (res) {
         tocCache = res[0];
         return appendPage(res[1]);
       }).catch(function () {
