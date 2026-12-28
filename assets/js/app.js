@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'mabahith', 'library', 'resume', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'mabahith', 'help', 'library', 'resume', 'search', 'admin'];
 
   function showView(name) {
     document.body.setAttribute('data-view', name);
@@ -97,8 +97,11 @@
       return;
     }
     if (seg[0] === 'home') { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
+    if (seg[0] === 'help') { showView('help'); OS.views.help(); document.title = 'اصولیار | راهنمای استفاده و پرسش‌های متداول'; window.scrollTo({ top: 0 }); return; }
     if (seg[0] === 'mabahith') {
-      showView('mabahith'); OS.views.mabahith(seg[1] ? decodeURIComponent(seg[1]) : null);
+      showView('mabahith');
+      if (seg[1] && seg[2]) OS.views.mabahithTopic(+seg[1] === 2 ? 2 : 1, parseInt(seg[2], 10) || 1);
+      else OS.views.mabahith(seg[1] ? decodeURIComponent(seg[1]) : null);
       document.title = 'اصولیار | فهرست مباحث — شرح و خلاصه';
       window.scrollTo({ top: 0 });
       return;

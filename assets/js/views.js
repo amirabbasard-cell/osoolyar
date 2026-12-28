@@ -1098,6 +1098,93 @@
     return wrap;
   }
 
+
+  /* ======================= راهنمای استفاده و پرسش‌های متداول ======================= */
+  OS.views.help = function () {
+    var root = OS.clear($('#view-help'));
+    root.hidden = false;
+
+    root.appendChild(el('div', { class: 'page-head' }, [
+      el('div', {}, [
+        el('div', { class: 'kicker', text: 'از کجا شروع کنم؟' }),
+        el('h2', { text: 'راهنمای استفاده از اصولیار' }),
+        el('p', { class: 'small muted', text: 'این صفحه، همهٔ بخش‌های سایت را قدم‌به‌قدم توضیح می‌دهد و به پرسش‌های پرتکرار جواب می‌دهد. هر تیتر را باز کنید.' })
+      ])
+    ]));
+
+    var GUIDE = [
+      { t: '۱) صفحهٔ خانه و شروعِ مطالعه', d: [
+        'در «صفحهٔ خانه»، کارتِ «ادامهٔ مطالعه» شما را به آخرین صفحه‌ای می‌برد که خوانده‌اید؛ «از آغازِ کتاب» از صفحهٔ اول شروع می‌کند.',
+        'دو شیوهٔ خواندن دارید: «صفحه‌ای» (هر صفحه جدا، با تب‌های خودش) و «اسکرولی / مطالعهٔ پیوسته» (صفحه‌ها پشتِ سرِ هم می‌آیند). انتخابِ شما ذخیره می‌شود.',
+        'برای عوض‌کردنِ شیوه، از چیپ‌های بالای صفحه یا از دکمهٔ «مطالعهٔ پیوسته» در نوارِ بالا استفاده کنید.'
+      ] },
+      { t: '۲) صفحهٔ کتاب و تب‌هایش', d: [
+        'هر صفحهٔ کتاب چند تب دارد: «متن + ترجمه» (رو‌به‌رو)، «متن عربی»، «ترجمه»، «PDF اصل»، «PDF شرح»، «اصطلاحات»، «نمودار»، «الموجز» (همان مبحث در کتاب‌های الموجز و المبسوط)، «المحصول» (درسِ خارج)، و دو تبِ نکات: «استاد حسنعلی» و «استاد دهقانی».',
+        'شرح و خلاصه در صفحهٔ کتاب نیست؛ این دو در «فهرست مباحث» و در «مطالعهٔ پیوسته» خوانده می‌شوند (توضیحِ بندِ ۳).',
+        'پانویسِ هر صفحه، لینکِ همان صفحه در کتابخانهٔ فقاهت (lib.eshia.ir) و شمارهٔ صفحهٔ PDF را دارد.',
+        'با دکمه‌های «‹» و «›» (یا کلیدهای جهت‌دار) صفحه‌ها را ورق بزنید.'
+      ] },
+      { t: '۳) فهرست مباحث: شرح و خلاصه، مبحث‌به‌مبحث', d: [
+        'از نوارِ بالا «فهرست مباحث» را بزنید: فهرستِ موضوعیِ هر دو جلد، با بازهٔ صفحهٔ هر مبحث.',
+        'روی عنوانِ هر مبحث بزنید تا صفحهٔ آن مبحث باز شود: شرحِ همان مبحث، خلاصهٔ همان مبحث، سؤالاتِ همان مبحث، و نکاتِ هر دو استاد دربارهٔ صفحه‌های آن مبحث.',
+        'دکمه‌های «شرح» و «خلاصه» در هر ردیف، شما را به مطالعهٔ پیوسته از آغازِ همان مبحث می‌برند.'
+      ] },
+      { t: '۴) نمونه سؤالات', d: [
+        'در بخشِ «نمونه سؤالات»، برای هر مبحث سؤالِ تشریحی (با پاسخ) و تستِ چهارگزینه‌ای (با کلید و توضیح) هست.',
+        'برای مرورِ قبل از درس یا آزمون، از همان‌جا شروع کنید؛ هر سؤال به مبحثِ خودش بسته است.'
+      ] },
+      { t: '۵) ادعیه، کتابخانه و رزومه', d: [
+        '«ادعیه»: دعای مطالعه و دعای حافظه، جدا و کامل.',
+        '«کتابخانه»: فایل‌های PDF و Word کتاب‌ها برای دانلود.',
+        '«رزومه»: معرفیِ سازندهٔ سایت.'
+      ] },
+      { t: '۶) پنل استاد و نوشتنِ نکته', d: [
+        'دو استادِ درس، هر کدام حسابِ جدا دارند. از «پنل استاد» وارد شوید؛ پس از ورود، صفحهٔ کتاب با نوارِ ویرایش باز می‌شود.',
+        'نکاتِ هر استاد در تبِ خودش ذخیره می‌شود: «استاد حسنعلی» و «استاد دهقانی». نکته می‌تواند متن، عکس، صوت یا ویدیو باشد.',
+        'برای اینکه نکات در سایت برای همه دیده شود، از پنل دکمهٔ «انتشار» را بزنید؛ انتشار، نکاتِ استادِ دیگر را پاک نمی‌کند.'
+      ] },
+      { t: '۷) ظاهر و خوانایی', d: [
+        'از دکمهٔ «Aa» اندازهٔ فونت را عوض کنید؛ از پنلِ ظاهر، فونت (وزیرمتن، لوتوس، تاهوما) و پوستهٔ رنگی (سفید، کاغذی، سبز، آبی، بنفش، شب) را انتخاب کنید.',
+        'تنظیم‌ها در همین مرورگر ذخیره می‌شوند و بارِ بعد هم می‌مانند.'
+      ] }
+    ];
+
+    var g = el('section', { class: 'card help-card' }, [el('div', { class: 'panel-head' }, [el('h3', { text: 'آموزشِ استفاده — بخش‌به‌بخش' })])]);
+    GUIDE.forEach(function (s) {
+      var det = el('details', { class: 'help-item' }, [el('summary', {}, [el('b', { text: s.t })])]);
+      s.d.forEach(function (p) { det.appendChild(el('p', { text: p })); });
+      g.appendChild(det);
+    });
+    root.appendChild(g);
+
+    var FAQ = [
+      ['چرا شرح و خلاصه در صفحهٔ کتاب نیست؟', 'چون شرح و خلاصه متنِ پیوسته‌اند و با بریدن در هر صفحه، معنا ناقص می‌شود. این دو در «فهرست مباحث» و «مطالعهٔ پیوسته» مبحث‌به‌مبحث خوانده می‌شوند؛ خودِ صفحه، متنِ عربی و ترجمهٔ همان صفحه را دارد.'],
+      ['ترجمه از کدام صفحه است؟', 'ترجمهٔ هر صفحه، ترجمهٔ همان صفحهٔ عربی است؛ عنوانِ بالای صفحه شمارهٔ صفحهٔ چاپی و شمارهٔ صفحهٔ PDF را نشان می‌دهد.'],
+      ['چطور بفهمم ترجمه و متن با هم می‌خوانند؟', 'تبِ «متن + ترجمه» را باز کنید: ستونِ عربی و ستونِ فارسی رو‌به‌روی هم‌اند. همچنین در تب‌های ترجمه/شرح/خلاصه، نوارِ «هم‌تراز با متنِ عربیِ صفحهٔ N» را می‌بینید.'],
+      ['نکته‌های استادان را چطور ببینم؟', 'در هر صفحه دو تبِ جدا هست: «استاد حسنعلی» و «استاد دهقانی». در «فهرست مباحث» هم برای هر مبحث، نکاتِ هر دو استاد یک‌جا نشان داده می‌شود.'],
+      ['اگر رمزِ پنل را فراموش کنم؟', 'رمزها را مدیرِ سایت می‌سازد و می‌تواند بازنشانی کند؛ رمزِ خام در سایت ذخیره نمی‌شود (فقط هش).'],
+      ['چرا با هر رفرش از پنل خارج می‌شوم؟', 'برای امنیت، نشست فقط در حافظهٔ همان صفحه نگه داشته می‌شود؛ با رفرش یا بستنِ صفحه، ورودِ دوباره لازم است.'],
+      ['نکته‌ای که نوشتم را دیگران می‌بینند؟', 'نکته ابتدا در مرورگرِ خودتان ذخیره می‌شود؛ با دکمهٔ «انتشار» در پنل، در سایت برای همه منتشر می‌شود.'],
+      ['فایلِ PDF یا Word کتاب را از کجا بگیرم؟', 'از «کتابخانه». ضمناً هر صفحه تبِ «PDF اصل» و «PDF شرح» دارد که همان صفحه را نشان می‌دهد.'],
+      ['حروف یا اعدادِ صفحه بد نمایش داده می‌شود؟', 'اگر متنِ صفحه به‌هم‌ریخته دیدید، از دکمهٔ «Aa» و پنلِ ظاهر، فونت را عوض کنید (وزیرمتن/لوتوس). چنانچه باز هم مشکل بود، شمارهٔ صفحه را گزارش کنید تا اصلاح شود.'],
+      ['سؤالی از خودِ کتاب دارم، کجا بپرسم؟', 'در بخشِ «نمونه سؤالات» پاسخِ تشریحیِ هر مبحث آمده است؛ برای پرسشِ شخصی، از پنلِ استاد یا تماس با سازندهٔ سایت (صفحهٔ رزومه) استفاده کنید.']
+    ];
+    var f = el('section', { class: 'card help-card' }, [el('div', { class: 'panel-head' }, [el('h3', { text: 'پرسش‌های متداول' }), el('span', { class: 'small muted', text: fa(FAQ.length) + ' پرسش' })])]);
+    FAQ.forEach(function (qa) {
+      var det = el('details', { class: 'help-item' }, [el('summary', {}, [el('b', { text: qa[0] })])]);
+      det.appendChild(el('p', { text: qa[1] }));
+      f.appendChild(det);
+    });
+    root.appendChild(f);
+
+    root.appendChild(el('div', { class: 'quick' }, [
+      quickCard('#/mabahith', 'فهرست مباحث', 'شرح، خلاصه، سؤالات و نکاتِ هر مبحث'),
+      quickCard('#/p/1/1/dual', 'شروع از صفحهٔ نخست', 'جلد یکم، صفحهٔ ۱'),
+      quickCard('#/read?v=1&src=sharh&page=16', 'شرحِ پیوسته', 'از آغازِ مبحثِ «دورهٔ رشد و شکوفایی»'),
+      quickCard('#/questions', 'نمونه سؤالات', 'تشریحی + تستی برای هر مبحث')
+    ]));
+  };
+
   /* ======================= فهرست مباحث (شرح و خلاصه) ======================= */
   OS.views.mabahith = function (secId) {
     var root = OS.clear($('#view-mabahith'));
@@ -1144,7 +1231,7 @@
             el('div', { class: 'mab-title' }, [
               (t.level === 2 && t.parent && titleById[t.parent])
                 ? el('span', { class: 'small muted', text: titleById[t.parent] + ' ←' }) : null,
-              el('b', { text: t.title || 'بدون عنوان' }),
+              el('a', { href: '#/mabahith/' + vol + '/' + t.start, text: t.title || 'بدون عنوان' }),
               el('span', { class: 'small muted', text: 'ص ' + fa(t.start) + (t.end && t.end !== t.start ? '–' + fa(t.end) : '') })
             ]),
             el('div', { class: 'mab-acts' }, [
@@ -1160,6 +1247,139 @@
       });
 
       root.appendChild(el('p', { class: 'small muted', text: 'شرح و خلاصه در حالتِ اسکرولی پیوسته می‌آید؛ برای صفحه‌به‌صفحه، از «متن + ترجمه» استفاده کنید.' }));
+    });
+  };
+
+
+  /* ======================= صفحهٔ یک مبحث: شرح، خلاصه، سؤالات، نکاتِ هر دو استاد ======================= */
+  OS.views.mabahithTopic = function (vol, start) {
+    var root = OS.clear($('#view-mabahith'));
+    root.hidden = false;
+    root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاریِ مبحث…' })]));
+
+    Promise.all([OS.data.tocTree(), OS.qbankLoad ? OS.qbankLoad(vol) : null]).then(function (res) {
+      var tree = res[0] || [], qs = res[1] || null;
+      var items = tree.filter(function (t) { return t && t.vol === vol && (t.level || 1) <= 2 && (t.page || 0) <= start; })
+        .sort(function (a, b) { return (a.page || 0) - (b.page || 0); });
+      var node = items[items.length - 1];
+      if (!node) { OS.clear(root); root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'این مبحث پیدا نشد.' })])); return; }
+      var next = tree.filter(function (t) { return t && t.vol === vol && (t.level || 1) <= 2 && (t.page || 0) > (node.page || 0); })
+        .sort(function (a, b) { return (a.page || 0) - (b.page || 0); })[0];
+      var a = node.page || start, b = (next ? next.page : (vol === 1 ? 246 : 250)) - 1;
+      var topic = (qs && (qs.topics || []).filter(function (t) { return t.id === node.sec; })[0])
+        || (qs && (qs.topics || []).filter(function (t) { return t.start <= a && a <= (t.end || t.start); })[0]) || null;
+
+      OS.clear(root);
+      root.appendChild(el('div', { class: 'page-head' }, [
+        el('div', {}, [
+          el('div', { class: 'kicker', text: 'مبحث — جلد ' + fa(vol) + ' · ص ' + fa(a) + (b > a ? '–' + fa(b) : '') }),
+          el('h2', { text: node.title || 'بدون عنوان' }),
+          el('p', { class: 'small muted', text: 'شرح، خلاصه، سؤالات و نکاتِ هر دو استاد، همه در همین صفحه دربارهٔ همین مبحث.' })
+        ]),
+        el('div', { class: 'page-actions' }, [
+          el('a', { class: 'btn btn-sm', href: '#/p/' + vol + '/' + a + '/dual', text: 'متن + ترجمه' }),
+          el('a', { class: 'btn btn-sm btn-ghost', href: '#/read?v=' + vol + '&src=sharh&page=' + a, text: 'شرحِ پیوسته' }),
+          el('a', { class: 'btn btn-sm btn-ghost', href: '#/mabahith', text: 'بازگشت به فهرست' })
+        ])
+      ]));
+
+      function cardBlock(title, tools) {
+        var body = el('div', { class: 'reading' });
+        var c = el('section', { class: 'card mab-topic' }, [
+          el('div', { class: 'panel-head' }, [el('h3', { text: title })].concat(tools || []))
+        ]);
+        c.appendChild(body);
+        return { card: c, body: body };
+      }
+
+      /* ---- شرح (از فایلِ بخش؛ اگر نبود، از شرحِ صفحه‌های همان مبحث) ---- */
+      var sh = cardBlock('شرحِ این مبحث');
+      root.appendChild(sh.card);
+      sh.body.appendChild(el('div', { class: 'empty' }, [el('span', { text: 'در حال بارگذاری…' })]));
+      var shFilled = false;
+      if (node.sec) {
+        OS.data.section(node.sec).then(function (sec) {
+          var paras = (sec && sec.sharh) || [];
+          if (paras.length) { shFilled = true; OS.renderParagraphs(sh.body, paras); }
+        }).catch(function () {});
+      }
+
+      /* ---- خلاصه و نکاتِ صفحه‌های این مبحث ---- */
+      OS.data.chunk(vol, a).then(function () {
+        var pages = [];
+        for (var p = a; p <= b; p++) pages.push(p);
+        return Promise.all(pages.map(function (p) { return OS.data.page(vol, p); })).then(function (arr) {
+          arr = arr.filter(Boolean);
+
+          if (!shFilled) {
+            var shParas = [];
+            arr.forEach(function (pg) { shParas = shParas.concat(pg.sh || []); });
+            if (shParas.length) { shFilled = true; OS.renderParagraphs(sh.body, shParas); }
+            else OS.renderParagraphs(sh.body, null, { emptyTitle: 'شرحِ این مبحث در دسترس نیست', emptyNote: 'از «شرحِ پیوسته» استفاده کنید.' });
+          }
+
+          var kh = cardBlock('خلاصهٔ این مبحث');
+          root.appendChild(kh.card);
+          var khParas = [];
+          arr.forEach(function (pg) { khParas = khParas.concat(pg.kh || []); });
+          if (khParas.length) OS.renderParagraphs(kh.body, khParas);
+          else kh.body.appendChild(el('div', { class: 'empty' }, [el('span', { text: 'خلاصهٔ این مبحث در خلاصهٔ فصل آمده است؛ از «خلاصهٔ پیوسته» ببینید.' })]));
+
+          ['dehghani', 'hasanali'].forEach(function (key) {
+            var name = key === 'dehghani' ? 'استاد علی‌اکبر دهقانی اشکذری' : 'استاد امیرحسین حسنعلی تفتی';
+            var box = cardBlock('نکاتِ ' + name);
+            root.appendChild(box.card);
+            var found = 0;
+            arr.forEach(function (pg) {
+              var ed = OS.getEdits(vol, pg.p);
+              (ed.notes || []).filter(function (nb) { return (nb.author || 'hasanali') === key; })
+                .forEach(function (nb) {
+                  found++;
+                  var wrap = el('div', { class: 'reading-box box box-note' });
+                  wrap.appendChild(el('span', { class: 'label', text: 'صفحهٔ ' + fa(pg.p) + (nb.title ? ' — ' + nb.title : '') }));
+                  if (nb.type === 'text') {
+                    String(nb.text || '').split(/\n+/).forEach(function (t) { if (t.trim()) wrap.appendChild(el('p', { text: t })); });
+                  } else if (nb.url) {
+                    wrap.appendChild(el('a', { href: nb.url, target: '_blank', rel: 'noopener noreferrer', text: 'پیوستِ ' + (nb.type || '') }));
+                  } else {
+                    wrap.appendChild(el('p', { class: 'small muted', text: 'پیوستِ ' + (nb.type || 'رسانه') + ' (در تبِ نکاتِ همان صفحه ببینید)' }));
+                  }
+                  box.body.appendChild(wrap);
+                });
+            });
+            if (!found) box.body.appendChild(el('div', { class: 'empty' }, [el('span', { text: 'برای این مبحث هنوز نکته‌ای از ایشان ثبت نشده است.' })]));
+          });
+
+          /* ---- سؤالاتِ این مبحث ---- */
+          var q = cardBlock('سؤالاتِ این مبحث', [
+            el('a', { class: 'btn btn-sm btn-ghost', href: '#/questions?v=' + vol, text: 'همهٔ نمونه سؤالات' })
+          ]);
+          root.appendChild(q.card);
+          if (!topic) {
+            q.body.appendChild(el('div', { class: 'empty' }, [el('span', { text: 'برای این مبحث سؤالی ثبت نشده است.' })]));
+          } else {
+            (topic.desc || []).forEach(function (d, i) {
+              var box = el('div', { class: 'reading-box box' }, [
+                el('span', { class: 'label', text: 'پرسش ' + fa(i + 1) }),
+                el('p', { class: 'q', text: d.q }),
+                el('p', { text: d.a })
+              ]);
+              q.body.appendChild(box);
+            });
+            (topic.mcq || []).forEach(function (m, i) {
+              var box = el('div', { class: 'reading-box box box-quiz' }, [
+                el('span', { class: 'label', text: 'تست ' + fa(i + 1) }),
+                el('p', { class: 'q', text: m.q })
+              ]);
+              (m.o || []).forEach(function (o, j) {
+                box.appendChild(el('p', { class: 'small' + (j === m.k ? ' ok' : ''), text: (j === m.k ? '✔ ' : '• ') + o }));
+              });
+              if (m.why) box.appendChild(el('p', { class: 'small muted', text: 'چرا: ' + m.why }));
+              q.body.appendChild(box);
+            });
+          }
+        });
+      });
     });
   };
 

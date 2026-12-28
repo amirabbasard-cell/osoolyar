@@ -12,7 +12,7 @@
 <meta name="description" content="اصولیار — درگاه مطالعهٔ صفحه‌به‌صفحهٔ کتاب الوسیط فی أصول الفقه: متن عربی، ترجمه، شرح، خلاصه، اصطلاحات، نمودار و نکات استاد.">
 <meta name="theme-color" content="#ffffff">
 <title>اصولیار | الوسیط فی أصول الفقه — صفحه‌به‌صفحه</title>
-<link rel="stylesheet" href="assets/css/app.css?v=1.18.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.19.0">
 <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="assets/img/logo-mark.png">
 </head>
@@ -81,15 +81,21 @@
       </div>
     </div>
     <a class="btn btn-ghost nav-home" href="#/home">صفحهٔ خانه</a>
+    <a class="btn btn-outline btn-help" id="btn-help" href="#/help">راهنما و پرسش‌ها</a>
     <a class="btn btn-ghost" href="#/mabahith">فهرست مباحث</a>
     <a class="btn btn-ghost" href="#/read">مطالعهٔ پیوسته</a>
-    <a class="btn btn-ghost" href="#/books">کتاب‌های همراه</a>
     <a class="btn btn-ghost" href="#/questions">نمونه سؤالات</a>
-    <a class="btn btn-ghost" href="#/dua">ادعیه</a>
-    <a class="btn btn-ghost" href="#/resume">رزومه</a>
-    <a class="btn btn-ghost hide-narrow" href="#/welcome">خوش آمدید</a>
-    <a class="btn btn-ghost only-desktop" href="#/summary">خلاصهٔ کتاب</a>
-    <a class="btn btn-ghost only-desktop" href="#/library">کتابخانه</a>
+    <details class="nav-more">
+      <summary class="btn btn-ghost" title="بخش‌های دیگر">بخش‌های دیگر ⋯</summary>
+      <div class="nav-more-panel">
+        <a href="#/books">کتاب‌های همراه (الموجز، المبسوط، المحصول)</a>
+        <a href="#/summary">خلاصهٔ کتاب</a>
+        <a href="#/library">کتابخانه و فایل‌ها</a>
+        <a href="#/dua">ادعیهٔ مطالعه</a>
+        <a href="#/resume">رزومهٔ سازنده</a>
+        <a href="#/welcome">خوش آمدید و تقدیم‌نامه</a>
+      </div>
+    </details>
     <a class="btn btn-outline" id="btn-admin" href="#/admin">پنل استاد</a>
   </div>
 </header>
@@ -113,6 +119,7 @@
   <section class="view" id="view-welcome" hidden></section>
   <section class="view" id="view-summary" hidden></section>
   <section class="view" id="view-mabahith" hidden></section>
+  <section class="view" id="view-help" hidden></section>
   <section class="view" id="view-library" hidden></section>
   <section class="view" id="view-resume" hidden></section>
   <section class="view" id="view-search" hidden></section>
@@ -155,14 +162,14 @@
 
 <noscript><div class="noscript">برای استفاده از اصولیار، جاوااسکریپت مرورگر باید فعال باشد.</div></noscript>
 
-<script src="assets/js/config.js?v=1.18.0" defer></script>
-<script src="assets/js/core.js?v=1.18.0" defer></script>
-<script src="assets/js/views.js?v=1.18.0" defer></script>
-<script src="assets/js/questions.js?v=1.18.0" defer></script>
-<script src="assets/js/books.js?v=1.18.0" defer></script>
-<script src="assets/js/crossref.js?v=1.18.0" defer></script>
-<script src="assets/js/admin.js?v=1.18.0" defer></script>
-<script src="assets/js/resume.js?v=1.18.0" defer></script>
-<script src="assets/js/app.js?v=1.18.0" defer></script>
+<script src="assets/js/config.js?v=1.19.0" defer></script>
+<script src="assets/js/core.js?v=1.19.0" defer></script>
+<script src="assets/js/views.js?v=1.19.0" defer></script>
+<script src="assets/js/questions.js?v=1.19.0" defer></script>
+<script src="assets/js/books.js?v=1.19.0" defer></script>
+<script src="assets/js/crossref.js?v=1.19.0" defer></script>
+<script src="assets/js/admin.js?v=1.19.0" defer></script>
+<script src="assets/js/resume.js?v=1.19.0" defer></script>
+<script src="assets/js/app.js?v=1.19.0" defer></script>
 </body>
 </html>
