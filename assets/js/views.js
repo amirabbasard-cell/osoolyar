@@ -81,11 +81,18 @@
       el('p', { class: 'lead', text: 'کتاب «الوسیط فی أصول الفقه» آیت‌الله جعفر سبحانی — هر صفحه با نُه تب: متن عربی، صفحهٔ PDF اصل، صفحهٔ PDF شرح، نکات تکمیلی استاد، شرح کامل، خلاصه، ترجمه، اصطلاحات کلیدی و نمودار.' })
     ]);
 
+    root.appendChild(el('section', { class: 'teacher-card card' }, [
+      el('div', { class: 'kicker', text: 'استادِ درس' }),
+      el('h3', { text: 'استاد علی‌اکبر دهقانی اشکذری' }),
+      el('p', { class: 'small', text: 'این مجموعه، حاصلِ تدریسِ ایشان بر کتابِ «الوسیط فی أصول الفقه» است. دستِ ایشان درد نکند؛ خداوند بر عمر و دانششان بیفزاید. 🤲' })
+    ]));
+
     var last = OS.settings.lastPage || { 1: 1, 2: 5 };
     var lastVol = OS.settings.volume || 1;
     var quick = el('div', { class: 'quick' }, [
       quickCard('#/p/' + lastVol + '/' + (last[lastVol] || 1), 'ادامهٔ مطالعه', 'آخرین صفحه‌ای که خواندید: جلد ' + fa(lastVol) + '، صفحهٔ ' + fa(last[lastVol] || 1)),
       quickCard('#/p/1/1', 'از آغازِ کتاب', 'جلد یکم، از صفحهٔ نخست'),
+      quickCard('#/mabahith', 'فهرست مباحث', 'شرح و خلاصه، مبحث‌به‌مبحث و پیوسته'),
       quickCard('#/summary', 'خلاصهٔ دو جلد', 'متنِ کاملِ خلاصه + دانلودِ فایل'),
       quickCard('#/library', 'کتابخانه', 'فایل‌های PDF و DOCX برای دانلود'),
       quickCard('#/search', 'جست‌وجو در کتاب', 'در ترجمه، شرح، خلاصه و اصطلاحات'),
@@ -349,7 +356,7 @@
     root.appendChild(card([
       el('div', { class: 'kicker', text: 'سپاسگزاری' }),
       el('h3', { text: 'با تشکر از استاد' }),
-      el('p', { class: 'thank-name', text: 'استاد امیرحسین حسنعلی تفتی' }),
+      el('p', { class: 'thank-name', text: 'استاد علی‌اکبر دهقانی اشکذری' }),
       el('p', { text: 'این مجموعه، پیش از هر چیز، حاصلِ زحمتِ استادِ گرامیِ درس است. ایشان نه‌تنها متنِ کتاب را با دقت تدریس کرده‌اند، بلکه با حوصله و صبر، همان چیزهایی را روشن کرده‌اند که برای سال‌ها برای ما مبهم بود: تفاوتِ معنای حرفی و اسمی، رازِ وضعِ حروف، حقیقتِ اطلاق و تقیید، و راهِ رسیدن از ظاهرِ خطاب به بناءِ عقلا.' }),
       el('p', { text: 'دستِ ایشان درد نکند که کلاسشان تنها جای انتقالِ معلومات نبود؛ جای «متد» بود. آنچه از ایشان آموخته شده، فهرستِ قاعده نیست، بلکه روشِ «دیدنِ مسئله» است — و این چیزی است که ادامه می‌یابد، حتی وقتی جلسه تمام شود.' }),
       el('p', { text: 'خدایا، دستانشان را پر از خیر بگردان و هر دوست‌دارِ علمی را که چراغِ این راه شد، از دعای خیرِ طُلابِ خودش بهره‌مند کن. 🤲' })
@@ -823,7 +830,6 @@
     }
 
     var tools = [
-      authored ? badge('نوشتهٔ همین صفحه', 'badge-admin') : null,
       btn('کپی', 'btn-sm', function () { copyText((paras || []).join('\n')); }),
       btn('کلِ بخش', 'btn-sm', function () { showFullSection(panel, tabId, sec, vol, page); }),
       conf.over ? badge('ویرایش‌شده توسط استاد', 'badge-admin') : null,
@@ -1066,6 +1072,58 @@
     });
     return wrap;
   }
+
+  /* ======================= فهرست مباحث (شرح و خلاصه) ======================= */
+  OS.views.mabahith = function (secId) {
+    var root = OS.clear($('#view-mabahith'));
+    root.hidden = false;
+    root.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'در حال بارگذاریِ فهرستِ مباحث…' })]));
+
+    Promise.all([OS.data.toc(), OS.data.tocTree ? OS.data.tocTree() : null]).then(function (res) {
+      var toc = res[0] || [];
+      OS.clear(root);
+
+      var head = el('div', { class: 'page-head' }, [
+        el('div', {}, [
+          el('div', { class: 'kicker', text: 'مطالعهٔ موضوعی' }),
+          el('h2', { text: 'فهرست مباحث — شرح و خلاصه' }),
+          el('p', { class: 'small muted', text: 'شرح و خلاصهٔ کتاب، صفحه‌به‌صفحه در «متن و ترجمه» نیست؛ اینجا مبحث‌به‌مبحث و پیوسته خوانده می‌شود. روی «شرح» یا «خلاصه» بزنید تا از آغازِ همان مبحث باز شود.' })
+        ])
+      ]);
+      root.appendChild(head);
+
+      [1, 2].forEach(function (vol) {
+        var items = toc.filter(function (t) { return t.vol === vol && t.start; })
+          .sort(function (a, b) { return a.start - b.start; });
+        if (!items.length) return;
+        var box = el('section', { class: 'card mab-card' }, [
+          el('div', { class: 'panel-head' }, [
+            el('h3', { text: 'جلد ' + fa(vol) }),
+            el('span', { class: 'small muted', text: fa(items.length) + ' مبحث' })
+          ])
+        ]);
+        var listEl = el('div', { class: 'mab-list' });
+        items.forEach(function (t) {
+          var row = el('div', { class: 'mab-row' }, [
+            el('div', { class: 'mab-title' }, [
+              el('b', { text: t.title || 'بدون عنوان' }),
+              el('span', { class: 'small muted', text: 'ص ' + fa(t.start) + (t.end && t.end !== t.start ? '–' + fa(t.end) : '') })
+            ]),
+            el('div', { class: 'mab-acts' }, [
+              el('a', { class: 'btn btn-sm', href: '#/read?v=' + vol + '&src=sharh&page=' + t.start, text: 'شرح' }),
+              el('a', { class: 'btn btn-sm btn-ghost', href: '#/read?v=' + vol + '&src=kholase&page=' + t.start, text: 'خلاصه' }),
+              el('a', { class: 'btn btn-sm btn-ghost', href: '#/p/' + vol + '/' + t.start + '/dual', text: 'متن + ترجمه' })
+            ])
+          ]);
+          listEl.appendChild(row);
+        });
+        box.appendChild(listEl);
+        root.appendChild(box);
+      });
+
+      root.appendChild(el('p', { class: 'small muted', text: 'شرح و خلاصه در حالتِ اسکرولی پیوسته می‌آید؛ برای صفحه‌به‌صفحه، از «متن + ترجمه» استفاده کنید.' }));
+    });
+  };
 
   /* ======================= خلاصه ======================= */
   OS.views.summary = function (vol) {

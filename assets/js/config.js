@@ -1,7 +1,7 @@
 /* اصولیار — پیکربندیِ ثابت‌ها */
 window.OS = window.OS || {};
 OS.config = {
-  version: '1.15.0',
+  version: '1.16.0',
   dataRoot: 'data/',
   chartsRoot: 'assets/charts/',
   pdf: {
@@ -25,7 +25,7 @@ OS.config = {
   eshia: { bookId: 13080, base: 'https://lib.eshia.ir/13080' },
   /* انتشارِ یک‌کلیکی — مخزن به‌طورِ خودکار از آدرسِ سایت تشخیص داده می‌شود */
   publish: { repo: '', branch: 'main', token: '', path: 'data/edits.json' },
-  credits: { builder: 'آقای امیرعباس اردکانی', teacher: 'استاد امیرحسین حسنعلی تفتی' },
+  credits: { builder: 'آقای امیرعباس اردکانی', teacher: 'استاد علی‌اکبر دهقانی اشکذری' },
   storage: {
     settings: 'osolyaar:settings',
     edits: 'osolyaar:edits',
@@ -44,8 +44,6 @@ OS.config = {
     { id: 'pdf',      title: 'صفحه در PDF اصل', short: 'PDF اصل' },
     { id: 'pdfsharh', title: 'صفحه در PDF شرح', short: 'PDF شرح' },
     { id: 'notes',    title: 'نکات تکمیلی استاد', short: 'نکات استاد' },
-    { id: 'sharh',    title: 'شرح کامل', short: 'شرح' },
-    { id: 'kholase',  title: 'خلاصهٔ کامل', short: 'خلاصه' },
     { id: 'translation', title: 'ترجمه', short: 'ترجمه' },
     { id: 'terms',    title: 'لغات و اصطلاحات کلیدی', short: 'اصطلاحات' },
     { id: 'chart',    title: 'نمودار', short: 'نمودار' },

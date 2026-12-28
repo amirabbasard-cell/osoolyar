@@ -3,7 +3,7 @@
   'use strict';
   var C = OS.config, $ = OS.$, el = OS.el, fa = OS.fa;
 
-  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'library', 'resume', 'search', 'admin'];
+  var VIEWS = ['home', 'welcome', 'dua', 'questions', 'books', 'read', 'page', 'summary', 'mabahith', 'library', 'resume', 'search', 'admin'];
 
   function showView(name) {
     document.body.setAttribute('data-view', name);
@@ -97,6 +97,12 @@
       return;
     }
     if (seg[0] === 'home') { showView('home'); OS.views.home(); document.title = 'اصولیار | الوسیط فی أصول الفقه'; return; }
+    if (seg[0] === 'mabahith') {
+      showView('mabahith'); OS.views.mabahith(seg[1] ? decodeURIComponent(seg[1]) : null);
+      document.title = 'اصولیار | فهرست مباحث — شرح و خلاصه';
+      window.scrollTo({ top: 0 });
+      return;
+    }
     if (seg[0] === 'summary') { showView('summary'); OS.views.summary(seg[1] === '2' ? 2 : 1); document.title = 'اصولیار | خلاصهٔ کتاب'; return; }
     if (seg[0] === 'library') { showView('library'); OS.views.library(); document.title = 'اصولیار | کتابخانه'; return; }
     if (seg[0] === 'resume') { showView('resume'); OS.views.resume(); document.title = 'اصولیار | رزومهٔ سازندهٔ سایت'; window.scrollTo({ top: 0 }); return; }
