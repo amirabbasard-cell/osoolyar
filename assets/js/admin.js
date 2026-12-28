@@ -456,11 +456,46 @@
   OS.admin.pubCfg = pubCfg;
 
   /* یک تابعِ واحد برای انتشار: همهٔ دکمه‌های انتشار همین را صدا می‌زنند */
+  /* ادغام با نسخهٔ منتشرشدهٔ موجود: نکاتِ استادِ دیگر حفظ می‌شود، فقط نکاتِ خودم جای‌گزین می‌شود */
+  function mergeWithRemote(remote, out) {
+    var me = (OS.auth.me() && OS.auth.me().key) || 'hasanali';
+    var rp = (remote && remote.pages) || {};
+    var pages = JSON.parse(JSON.stringify(rp));
+    Object.keys(out.pages || {}).forEach(function (k) {
+      var mine = out.pages[k] || {};
+      var theirs = pages[k] || {};
+      var merged = Object.assign({}, theirs, mine);
+      var keepOthers = (theirs.notes || []).filter(function (b) { return (b.author || 'hasanali') !== me; });
+      var mineNotes = (mine.notes || []).filter(function (b) { return (b.author || 'hasanali') === me; });
+      merged.notes = keepOthers.concat(mineNotes);
+      pages[k] = merged;
+    });
+    out.pages = pages;
+    return out;
+  }
+
+  function fetchRemoteEdits(repo, branch, token) {
+    var api = 'https://api.github.com/repos/' + repo + '/contents/data/edits.json?ref=' + encodeURIComponent(branch);
+    var headers = { 'Accept': 'application/vnd.github+json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return fetch(api, { headers: headers })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.content) return null;
+        try { return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g, ''))))); } catch (e) { return null; }
+      })
+      .catch(function () { return null; });
+  }
+
   function publishNow() {
     var c = pubCfg();
     if (!c.repo || !/^[\w.-]+\/[\w.-]+$/.test(c.repo)) return Promise.reject(new Error('نامِ مخزن پیدا نشد.'));
     if (!c.token) return Promise.reject(new Error('توکن ذخیره نشده است.'));
-    return buildPublished().then(function (out) { return ghPublish(c.repo, c.branch, c.token, out); });
+    return Promise.all([buildPublished(), fetchRemoteEdits(c.repo, c.branch, c.token)])
+      .then(function (r) {
+        var out = mergeWithRemote(r[1], r[0]);
+        return ghPublish(c.repo, c.branch, c.token, out);
+      });
   }
   OS.admin.publishNow = publishNow;
 
@@ -473,7 +508,7 @@
     var repoLine = el('p', { class: 'small muted', text: c.repo ? 'مقصد: ' + c.repo + ' · شاخهٔ ' + c.branch : 'مقصد: نامشخص (نامِ مخزن پیدا نشد)' });
 
     var body = el('div', {}, [
-      el('p', { class: 'small', text: 'همهٔ تغییرها — نکته‌ها، متن‌ها، ادعیه و سؤال‌های اضافه‌شده — با یک کلیک در مخزن منتشر می‌شوند.' }),
+      el('p', { class: 'small', text: 'همهٔ تغییرهای شما — نکته‌های خودتان، متن‌ها، ادعیه و سؤال‌ها — با یک کلیک در مخزن منتشر می‌شوند. نکاتِ استادِ دیگر حفظ می‌شود.' }),
       repoLine,
       tokRow,
       el('p', { class: 'small muted', text: 'توکن فقط در همین مرورگر می‌ماند؛ یک‌بار که ذخیره شود، دفعهٔ بعد فقط یک کلیک لازم است. برای بی‌نیازشدن از این مرحله، همان توکن را در فایلِ data/publish.json بگذارید.' }),
